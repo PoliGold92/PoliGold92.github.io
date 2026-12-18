@@ -94,39 +94,85 @@ function gl3d() {
   const gl = cv.getContext('webgl', { antialias: true, alpha: true });
   if (!gl || reduce) { cv.style.display = 'none'; return; }
   const N = innerWidth < 700 ? 4500 : 9000;
-  const pos = new Float32Array(N * 4);
+  const jit = (a) => (Math.random() - 0.5) * a;
+  /* four target shapes as vec4 (x, y, z, random) per particle */
+  const shapes = [0, 1, 2, 3].map(() => new Float32Array(N * 4));
+  const side = Math.ceil(Math.sqrt(N));
   for (let i = 0; i < N; i++) {
+    const w = Math.random();
+    // 0: torus knot
     const t = (i / N) * Math.PI * 2 * 3;
     const r = 0.55 + 0.25 * Math.cos(t * (2 / 3));
-    const jitter = () => (Math.random() - 0.5) * 0.14;
-    pos[i * 4] = r * Math.cos(t) + jitter();
-    pos[i * 4 + 1] = r * Math.sin(t) + jitter();
-    pos[i * 4 + 2] = 0.35 * Math.sin(t * (2 / 3) * 3 / 2 * 2) + jitter();
-    pos[i * 4 + 3] = Math.random();
+    shapes[0].set([r * Math.cos(t) + jit(0.14), r * Math.sin(t) + jit(0.14), 0.35 * Math.sin(t * (2 / 3) * 3 / 2 * 2) + jit(0.14), w], i * 4);
+    // 1: sphere (fibonacci)
+    const y = 1 - (2 * (i + 0.5)) / N;
+    const rr = Math.sqrt(1 - y * y);
+    const ph = i * 2.399963;
+    shapes[1].set([0.7 * rr * Math.cos(ph) + jit(0.04), 0.7 * y + jit(0.04), 0.7 * rr * Math.sin(ph) + jit(0.04), w], i * 4);
+    // 2: rolling wave sheet
+    const gx = (i % side) / side - 0.5;
+    const gz = Math.floor(i / side) / side - 0.5;
+    shapes[2].set([gx * 1.7, 0.16 * Math.sin(gx * 10) + 0.16 * Math.cos(gz * 10) + jit(0.02), gz * 1.7, w], i * 4);
+    // 3: double helix
+    const th = (i / N) * Math.PI * 10 + (i % 2) * Math.PI;
+    shapes[3].set([0.34 * Math.cos(th) + jit(0.04), ((i / N) - 0.5) * 1.7, 0.34 * Math.sin(th) + jit(0.04), w], i * 4);
   }
-  const vs = `attribute vec4 p;uniform float t,sc,asp;uniform mediump float ok,bad;uniform vec2 m;varying float v;
+  const vs = `attribute vec4 p;attribute vec3 p2;uniform float t,sc,asp,k;uniform mediump float ok,bad;uniform vec2 m;varying float v;
   mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-  void main(){vec3 q=p.xyz;q.xz*=R(t*.25*(1.-.7*ok)+m.x*1.2+sc*3.);q.yz*=R(m.y*.8+sc*1.5);
+  void main(){vec3 q=mix(p.xyz,p2,k);q.xz*=R(t*.25*(1.-.7*ok)+m.x*1.2+sc*3.);q.yz*=R(m.y*.8+sc*1.5);
   q+=.03*(1.-.6*ok+1.6*bad)*vec3(sin(t+p.w*40.),cos(t*1.3+p.w*30.),sin(t*.7+p.w*20.));q.x+=bad*.012*sin(t*30.+p.w*50.);
   float z=q.z;gl_Position=vec4(q.x*(1.-sc*.5)/asp+.35*(1.-sc),q.y*(1.-sc*.5)-.05,0.,1.);gl_Position.xy*=1.5/(2.2-z);
   gl_PointSize=(2.+3.*p.w)*(1.2+z)*min(1.6,1./asp+.6);v=.5+.5*sin(p.w*6.28+t+z*3.);}`;
-  const fs = `precision mediump float;varying float v;uniform mediump float ok,bad;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(d));
-  vec3 c=mix(vec3(.49,.36,1.),vec3(.1,.89,.76),v);c=mix(c,vec3(.1,.89,.76),ok*.85);c=mix(c,vec3(1.,.36,.66),bad*.85);gl_FragColor=vec4(c,a*.85);}`;
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const fs = `precision mediump float;varying float v;uniform mediump float ok,bad;uniform mediump vec3 ca,cb;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(d));
+  vec3 c=mix(ca,cb,v);c=mix(c,vec3(.1,.89,.76),ok*.85);c=mix(c,vec3(1.,.36,.66),bad*.85);gl_FragColor=vec4(c,a*.85);}`;
+  const sh = (type, src) => { const s2 = gl.createShader(type); gl.shaderSource(s2, src); gl.compileShader(s2); return s2; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs));
   gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
   gl.linkProgram(pr);
   gl.useProgram(pr);
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(pr, 'p');
-  gl.enableVertexAttribArray(loc);
-  gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
+  const bufs = shapes.map((a) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+    return b;
+  });
+  const locP = gl.getAttribLocation(pr, 'p');
+  const locP2 = gl.getAttribLocation(pr, 'p2');
+  const bind = (from, to) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs[from]);
+    gl.enableVertexAttribArray(locP);
+    gl.vertexAttribPointer(locP, 4, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufs[to]);
+    gl.enableVertexAttribArray(locP2);
+    gl.vertexAttribPointer(locP2, 3, gl.FLOAT, false, 16, 0);
+  };
   const U = (n) => gl.getUniformLocation(pr, n);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  /* shape morphing: scroll position picks the target, 1.5 s eased transition */
+  const base = { home: 0, libraries: 1, about: 2, career: 3, contact: 0, principles: 2, releases: 1 }[document.body.dataset.page] ?? 0;
+  let from = base, to = base, tStart = -1;
+  bind(from, to);
+  const wanted = () => {
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    return (base + Math.min(3, Math.floor((scrollY / max) * 4))) % 4;
+  };
+  /* palette: four colour pairs, one slow cycle of 20 s */
+  const stops = [
+    [[0.49, 0.36, 1], [0.1, 0.89, 0.76]],
+    [[1, 0.36, 0.66], [0.36, 0.55, 1]],
+    [[0.36, 0.55, 1], [0.1, 0.89, 0.76]],
+    [[0.1, 0.89, 0.76], [0.49, 0.36, 1]],
+  ];
+  const palette = (sec) => {
+    const ph = ((sec / 20) % 1) * 4;
+    const i = Math.floor(ph);
+    const f = ph - i;
+    const e = f * f * (3 - 2 * f);
+    const a = stops[i], b = stops[(i + 1) % 4];
+    return [0, 1].map((c) => [0, 1, 2].map((x) => a[c][x] + (b[c][x] - a[c][x]) * e));
+  };
   let mx = 0, my = 0, sx = 0, sy = 0, sc = 0;
   addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
   const fit = () => {
@@ -145,8 +191,20 @@ function gl3d() {
     sc += (Math.min(1, scrollY / innerHeight) - sc) * 0.08;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const dt = Math.min(0.05, (ms - (lastMs || ms)) / 1000); lastMs = ms;
-    const k = 1 - Math.exp(-dt / 0.2);
-    mood.ok += (mood.tok - mood.ok) * k; mood.bad += (mood.tbad - mood.bad) * k;
+    const kk = 1 - Math.exp(-dt / 0.2);
+    mood.ok += (mood.tok - mood.ok) * kk; mood.bad += (mood.tbad - mood.bad) * kk;
+    let mixv = 0;
+    if (tStart >= 0) {
+      const u = Math.min(1, (ms - tStart) / 1500);
+      mixv = u * u * (3 - 2 * u);
+      if (u >= 1) { from = to; tStart = -1; mixv = 0; bind(from, to); }
+    } else {
+      const w = wanted();
+      if (w !== to) { to = w; tStart = ms; bind(from, to); }
+    }
+    const [ca, cb] = palette(ms / 1000);
+    gl.uniform1f(U('k'), mixv);
+    gl.uniform3f(U('ca'), ...ca); gl.uniform3f(U('cb'), ...cb);
     gl.uniform1f(U('ok'), mood.ok); gl.uniform1f(U('bad'), mood.bad);
     gl.uniform1f(U('t'), ms / 1000); gl.uniform1f(U('sc'), sc);
     gl.uniform1f(U('asp'), Math.max(1, innerWidth / innerHeight));

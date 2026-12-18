@@ -22,6 +22,8 @@ const ps = data.projects;
 const NAV = [
   ['home', '/', 'Home'],
   ['libraries', '/libraries/', 'Libraries'],
+  ['principles', '/principles/', 'Principles'],
+  ['releases', '/releases/', 'Releases'],
   ['career', '/career/', 'Career'],
   ['about', '/about/', 'About'],
   ['contact', '/contact/', 'Contact'],
@@ -126,8 +128,12 @@ add('/', {
     <div class="grid">${ps.slice(0, 3).map(card).join('')}</div>
   </section>
   <section>
-    ${sechead('02', 'Principles', 'Built the same way, every time')}
-    ${pillars}
+    ${sechead('02', 'Principles', 'Built the same way, every time', '/principles/', 'All principles')}
+    <ul class="peek reveal">
+      <li><strong>Zero deps</strong> Nothing to audit, nothing to break: tree-shakeable ESM and CJS.</li>
+      <li><strong>Strict TS</strong> Strict compiler, <code>unknown</code> over <code>any</code>, TSDoc on every export.</li>
+      <li><strong>Secure</strong> Provenance, signed commits, SBOM, CodeQL, Semgrep and Trivy.</li>
+    </ul>
   </section>
   <section>
     ${sechead('03', 'Career', 'Seven years of enterprise front ends', '/career/', 'Full career')}
@@ -138,8 +144,8 @@ add('/', {
     </ul>
   </section>
   <section>
-    ${sechead('04', 'Releases', 'Latest releases', '/libraries/', 'All libraries')}
-    ${timeline}
+    ${sechead('04', 'Releases', 'Latest release', '/releases/', 'All releases')}
+    <ul class="peek reveal">${releases.slice(0, 1).map((x) => `<li><strong>${fmtDate(x.date)}</strong> <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)} ${esc(x.tag)}</a></li>`).join('')}</ul>
   </section>
   <section class="cta-band reveal">
     <h2>Need a library, or a front-end lead?</h2>
@@ -182,6 +188,22 @@ for (const p of ps) {
 ${p.name === '@poligold/eu-identifiers' ? `<div id="playground" class="pg-wrap">${sechead('▶', 'Playground', 'Try it live')}<p class="sub">This runs the published package in your browser. Nothing you type leaves this page.</p>${playground}</div>` : ''}</section>`,
   });
 }
+
+// ---- principles and releases ----
+add('/principles/', {
+  page: 'principles',
+  title: 'Principles — PoliGold',
+  description: 'How every PoliGold library is built: zero runtime dependencies, strict TypeScript, supply-chain security, tests and accessibility.',
+  jsonld: '',
+  content: `<section class="page">${head('Principles', 'Built the same way, every time', 'The standards applied to every library, from the first commit.')}${pillars}</section>`,
+});
+add('/releases/', {
+  page: 'releases',
+  title: 'Releases — PoliGold',
+  description: 'The latest release of every PoliGold library, with links to the notes and to npm.',
+  jsonld: '',
+  content: `<section class="page">${head('Releases', 'Latest releases', 'The most recent version of each library.')}${timeline}</section>`,
+});
 
 // ---- static pages ----
 add('/career/', {
