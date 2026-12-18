@@ -232,3 +232,5 @@ section.page{padding-top:9rem}
 .logo span{display:inline-block;animation:drift 4s ease-in-out infinite}
 [data-motion="off"] .progress{display:none}
 @media(prefers-reduced-motion:reduce){.progress{display:none}.logo span{animation:none}}
+
+.foot-note a,.prose a,.sub a,.crumb a{text-decoration:underline;text-underline-offset:3px}
