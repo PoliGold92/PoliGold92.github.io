@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Andrea Polidoro — TypeScript libraries</title>
+<meta name="description" content="Tiny, typed, framework-agnostic TypeScript libraries for Angular, React, Vue and plain JS. Open source on npm.">
+<meta name="theme-color" content="#07060d">
+<meta property="og:title" content="Andrea Polidoro — TypeScript libraries">
+<meta property="og:description" content="Tiny, typed, framework-agnostic libraries. Open source on npm.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="ld-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/></svg><span id="ld-n">0</span></div>
+  <p>Booting the showcase…</p>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="cursor" aria-hidden="true"></div>
+
+<header class="nav">
+  <a href="#top" class="logo" aria-label="Home"><span>AP</span></a>
+  <nav aria-label="Primary">
+    <a href="#libraries">Libraries</a><a href="#stack">Principles</a><a href="#news">Releases</a><a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <p class="eyebrow reveal">Open source · TypeScript · npm</p>
+    <h1 class="reveal"><span data-split>Libraries that disappear</span><br><em data-split>into your stack.</em></h1>
+    <p class="lede reveal" id="tagline"></p>
+    <div class="cta reveal">
+      <a class="btn primary" href="#libraries">Explore libraries</a>
+      <a class="btn" id="gh-link" href="#contact">GitHub</a>
+    </div>
+    <ul class="stats reveal" id="stats" aria-label="Key numbers"></ul>
+    <a class="scroll" href="#libraries" aria-label="Scroll to libraries"><i></i></a>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div><span>Angular</span><span>React</span><span>Vue</span><span>Svelte</span><span>Node</span><span>Deno</span><span>Bun</span><span>Edge</span><span>Angular</span><span>React</span><span>Vue</span><span>Svelte</span><span>Node</span><span>Deno</span><span>Bun</span><span>Edge</span></div></div>
+
+  <section id="libraries">
+    <h2 class="reveal">Libraries</h2>
+    <p class="sub reveal">Updated automatically on every release. <span id="gen"></span></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="stack">
+    <h2 class="reveal">Built the same way, every time</h2>
+    <div class="pillars">
+      <article class="card tilt reveal"><h3>Zero runtime deps</h3><p>Nothing to audit, nothing to break. Tree-shakeable ESM and CJS, <code>sideEffects: false</code>.</p></article>
+      <article class="card tilt reveal"><h3>Strict TypeScript</h3><p>Strict compiler, <code>unknown</code> over <code>any</code>, full TSDoc with examples on every export.</p></article>
+      <article class="card tilt reveal"><h3>Supply-chain secure</h3><p>npm Trusted Publishing with provenance, signed commits, SBOM on each release, CodeQL, Semgrep and Trivy.</p></article>
+      <article class="card tilt reveal"><h3>≥ 90% coverage</h3><p>Vitest next to the code, quality gate on SonarQube Cloud, zero warnings.</p></article>
+      <article class="card tilt reveal"><h3>Accessible by default</h3><p>UI built as Lit Web Components, WCAG 2.2 AA.</p></article>
+      <article class="card tilt reveal"><h3>SSR-safe</h3><p>No framework or <code>node:*</code> imports, ES2022, runs anywhere JavaScript does.</p></article>
+    </div>
+  </section>
+
+  <section id="news">
+    <h2 class="reveal">Latest releases</h2>
+    <ol class="timeline" id="timeline"></ol>
+  </section>
+
+  <section id="contact">
+    <h2 class="reveal">Let’s talk</h2>
+    <p class="sub reveal">Found a bug, want a library, or just want to say hi?</p>
+    <div class="socials reveal" id="socials"></div>
+  </section>
+</main>
+
+<footer><p>© <span id="yr"></span> Andrea Polidoro · Built with plain HTML, CSS and WebGL · <a href="https://github.com/PoliGold92/PoliGold92.github.io">Source</a></p></footer>
+
+<script>window.__BOOT__=/*__BOOT__*/null;</script>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

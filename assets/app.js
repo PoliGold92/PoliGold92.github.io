@@ -1,0 +1,218 @@
+const boot = window.__BOOT__;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...kids) => {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+};
+
+async function load() {
+  if (boot) return boot;
+  const [cfg, data] = await Promise.all([
+    fetch('site.config.json').then((r) => r.json()),
+    fetch('data/projects.json').then((r) => r.json()),
+  ]);
+  return { cfg, data };
+}
+
+/* ---------- loader ---------- */
+function runLoader(ready) {
+  const n = $('#ld-n');
+  const ring = $('#loader circle');
+  let p = 0;
+  const t0 = performance.now();
+  const tick = () => {
+    const target = ready.done ? 100 : 88;
+    p += (target - p) * 0.08 + 0.4;
+    if (p > 100) p = 100;
+    n.textContent = Math.round(p);
+    ring.style.strokeDashoffset = 276 - (276 * p) / 100;
+    if (p >= 100 && performance.now() - t0 > 900) {
+      $('#loader').classList.add('done');
+      document.body.classList.add('ready');
+      document.querySelectorAll('.hero .reveal').forEach((e, i) => setTimeout(() => e.classList.add('in'), 500 + i * 120));
+    } else requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+/* ---------- content ---------- */
+const fmt = (n) => new Intl.NumberFormat('en', { notation: 'compact' }).format(n);
+const ago = (d) => new Date(d).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' });
+
+function render({ cfg, data }) {
+  $('#tagline').textContent = cfg.tagline;
+  $('#yr').textContent = new Date().getFullYear();
+  $('#gh-link').href = cfg.links.github;
+  $('#gen').textContent = `Last sync: ${ago(data.generatedAt)}.`;
+  const ps = data.projects;
+  const stats = [
+    [ps.length, 'libraries'],
+    [ps.reduce((a, p) => a + p.downloads, 0), 'downloads / month'],
+    [ps.reduce((a, p) => a + p.stars, 0), 'GitHub stars'],
+    [0, 'runtime dependencies'],
+  ];
+  const sl = $('#stats');
+  for (const [v, label] of stats) {
+    const b = el('b', { textContent: '0' });
+    b.dataset.to = String(v);
+    sl.append(el('li', {}, b, el('span', { textContent: label })));
+  }
+  const grid = $('#grid');
+  for (const p of ps) {
+    const link = (href, text) => (href ? el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: text }) : '');
+    grid.append(
+      el('article', { className: 'card tilt reveal' },
+        el('div', { className: 'pkg-top' }, el('span', { className: 'ver', textContent: `v${p.version}` }),
+          el('span', { className: 'meta', textContent: `★ ${fmt(p.stars)} · ↓ ${fmt(p.downloads)}` })),
+        el('h3', { textContent: p.name }),
+        el('p', { textContent: p.description }),
+        el('div', { className: 'tags' }, ...p.keywords.map((k) => el('span', { textContent: k }))),
+        el('div', { className: 'links' }, link(p.pages, 'Docs & playground'), link(p.npm, 'npm'), link(p.repo, 'GitHub'))),
+    );
+  }
+  const tl = $('#timeline');
+  const rel = ps.map((p) => ({ name: p.name, tag: p.release?.tag ?? `v${p.version}`, url: p.release?.url ?? p.npm, date: p.release?.date ?? p.updated }))
+    .sort((a, b) => new Date(b.date) - new Date(a.date));
+  for (const r of rel) {
+    tl.append(el('li', { className: 'reveal' }, el('time', { dateTime: r.date, textContent: ago(r.date) }), el('br'),
+      el('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', textContent: `${r.name} ${r.tag}` })));
+  }
+  const soc = $('#socials');
+  const labels = { github: 'GitHub', npm: 'npm', reddit: 'Reddit', linkedin: 'LinkedIn', email: 'Email' };
+  for (const [k, v] of Object.entries(cfg.links)) {
+    if (!v) continue;
+    soc.append(el('a', { className: k === 'github' ? 'btn primary' : 'btn', href: k === 'email' ? `mailto:${v}` : v, target: '_blank', rel: 'noopener noreferrer', textContent: labels[k] ?? k }));
+  }
+}
+
+/* ---------- motion ---------- */
+function splitWords() {
+  document.querySelectorAll('[data-split]').forEach((n) => {
+    const words = n.textContent.split(' ');
+    n.textContent = '';
+    words.forEach((w, i) => {
+      const o = el('span', { style: 'display:inline-block;overflow:hidden;vertical-align:top' });
+      const s = el('span', { className: 'w', textContent: w + '\u00a0' });
+      s.style.setProperty('--i', i);
+      o.append(s);
+      n.append(o);
+    });
+  });
+}
+function reveals() {
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll?.('[data-to]').forEach(count);
+    if (e.target.matches('.stats')) e.target.querySelectorAll('[data-to]').forEach(count);
+    io.unobserve(e.target);
+  }), { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach((n) => { if (!n.closest('.hero') || n.matches('.stats')) io.observe(n); });
+}
+function count(b) {
+  const to = Number(b.dataset.to);
+  if (reduce || to === 0) { b.textContent = fmt(to); return; }
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 1400);
+    b.textContent = fmt(Math.round(to * (1 - Math.pow(1 - k, 3))));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function tilt() {
+  document.querySelectorAll('.tilt').forEach((c) => {
+    c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty('--mx', `${x * 100}%`);
+      c.style.setProperty('--my', `${y * 100}%`);
+      if (!reduce) c.style.transform = `rotateY(${(x - 0.5) * 12}deg) rotateX(${(0.5 - y) * 12}deg) translateZ(8px)`;
+    });
+    c.addEventListener('pointerleave', () => (c.style.transform = ''));
+  });
+}
+function cursor() {
+  const c = $('.cursor');
+  let x = 0, y = 0, tx = 0, ty = 0;
+  addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; c.classList.add('on'); });
+  document.querySelectorAll('a,.card').forEach((n) => {
+    n.addEventListener('pointerenter', () => c.classList.add('big'));
+    n.addEventListener('pointerleave', () => c.classList.remove('big'));
+  });
+  (function loop() { x += (tx - x) * 0.18; y += (ty - y) * 0.18; c.style.transform = `translate(${x}px,${y}px)`; requestAnimationFrame(loop); })();
+}
+
+/* ---------- WebGL: 3D particle torus-knot, reacts to pointer + scroll ---------- */
+function gl3d() {
+  const cv = $('#gl');
+  const gl = cv.getContext('webgl', { antialias: true, alpha: true });
+  if (!gl || reduce) { cv.style.display = 'none'; return; }
+  const N = 9000;
+  const pos = new Float32Array(N * 4);
+  for (let i = 0; i < N; i++) {
+    const t = (i / N) * Math.PI * 2 * 3;
+    const r = 0.55 + 0.25 * Math.cos(t * (2 / 3));
+    const jitter = () => (Math.random() - 0.5) * 0.14;
+    pos[i * 4] = r * Math.cos(t) + jitter();
+    pos[i * 4 + 1] = r * Math.sin(t) + jitter();
+    pos[i * 4 + 2] = 0.35 * Math.sin(t * (2 / 3) * 3 / 2 * 2) + jitter();
+    pos[i * 4 + 3] = Math.random();
+  }
+  const vs = `attribute vec4 p;uniform float t,sc,asp;uniform vec2 m;varying float v;
+  mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+  void main(){vec3 q=p.xyz;q.xz*=R(t*.25+m.x*1.2+sc*3.);q.yz*=R(m.y*.8+sc*1.5);
+  q+=.03*vec3(sin(t+p.w*40.),cos(t*1.3+p.w*30.),sin(t*.7+p.w*20.));
+  float z=q.z;gl_Position=vec4(q.x*(1.-sc*.5)/asp+.35*(1.-sc),q.y*(1.-sc*.5)-.05,0.,1.);gl_Position.xy*=1.5/(2.2-z);
+  gl_PointSize=(2.+3.*p.w)*(1.2+z)*min(1.6,1./asp+.6);v=.5+.5*sin(p.w*6.28+t+z*3.);}`;
+  const fs = `precision mediump float;varying float v;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(d));
+  vec3 c=mix(vec3(.49,.36,1.),vec3(.1,.89,.76),v);gl_FragColor=vec4(c,a*.85);}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(pr);
+  gl.useProgram(pr);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, 0, 0);
+  const U = (n) => gl.getUniformLocation(pr, n);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  let mx = 0, my = 0, sx = 0, sy = 0, sc = 0;
+  addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+  const fit = () => {
+    const d = Math.min(devicePixelRatio, 2);
+    cv.width = innerWidth * d; cv.height = innerHeight * d;
+    gl.viewport(0, 0, cv.width, cv.height);
+  };
+  addEventListener('resize', fit); fit();
+  let vis = true;
+  document.addEventListener('visibilitychange', () => (vis = !document.hidden));
+  (function frame(ms) {
+    requestAnimationFrame(frame);
+    if (!vis) return;
+    sx += (mx - sx) * 0.05; sy += (my - sy) * 0.05;
+    sc += (Math.min(1, scrollY / innerHeight) - sc) * 0.08;
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U('t'), ms / 1000); gl.uniform1f(U('sc'), sc);
+    gl.uniform1f(U('asp'), Math.max(1, innerWidth / innerHeight));
+    gl.uniform2f(U('m'), sx, sy);
+    gl.drawArrays(gl.POINTS, 0, N);
+  })(0);
+}
+
+/* ---------- go ---------- */
+const ready = { done: false };
+runLoader(ready);
+splitWords();
+load().then((d) => {
+  render(d);
+  reveals(); tilt(); cursor(); gl3d();
+  ready.done = true;
+});

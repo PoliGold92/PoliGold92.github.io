@@ -1,0 +1,8 @@
+{
+  "generatedAt": "2026-12-18T00:00:00.000Z",
+  "projects": [
+    {"name":"@poligold/a11y-statement","description":"Turn axe-core results into an EN 301 549 clause mapping and an honest accessibility statement (AGID and EU formats).","version":"0.1.0","keywords":["accessibility","wcag","en-301-549"],"npm":"https://www.npmjs.com/package/@poligold/a11y-statement","repo":"https://github.com/PoliGold92/a11y-statement","pages":"https://poligold92.github.io/a11y-statement/","stars":0,"downloads":0,"release":null,"updated":"2026-12-18T00:00:00.000Z"},
+    {"name":"@poligold/fatturapa","description":"Italian FatturaPA electronic invoicing in TypeScript, framework-agnostic.","version":"0.1.0","keywords":["fatturapa","invoicing","italy"],"npm":"https://www.npmjs.com/package/@poligold/fatturapa","repo":"https://github.com/PoliGold92/fatturapa","pages":"https://poligold92.github.io/fatturapa/","stars":0,"downloads":0,"release":null,"updated":"2026-12-10T00:00:00.000Z"},
+    {"name":"@poligold/eu-identifiers","description":"Validate and format European identifiers (VAT, IBAN, tax codes) with zero dependencies.","version":"0.1.0","keywords":["vat","iban","validation"],"npm":"https://www.npmjs.com/package/@poligold/eu-identifiers","repo":"https://github.com/PoliGold92/eu-identifiers","pages":"https://poligold92.github.io/eu-identifiers/","stars":0,"downloads":0,"release":null,"updated":"2026-12-01T00:00:00.000Z"}
+  ]
+}
