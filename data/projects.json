@@ -1,8 +1,74 @@
 {
-  "generatedAt": "2026-12-18T00:00:00.000Z",
+  "generatedAt": "2026-12-18T14:09:01.597Z",
   "projects": [
-    {"name":"@poligold/a11y-statement","description":"Turn axe-core results into an EN 301 549 clause mapping and an honest accessibility statement (AGID and EU formats).","version":"0.1.0","keywords":["accessibility","wcag","en-301-549"],"npm":"https://www.npmjs.com/package/@poligold/a11y-statement","repo":"https://github.com/PoliGold92/a11y-statement","pages":"https://poligold92.github.io/a11y-statement/","stars":0,"downloads":0,"release":null,"updated":"2026-12-18T00:00:00.000Z"},
-    {"name":"@poligold/fatturapa","description":"Italian FatturaPA electronic invoicing in TypeScript, framework-agnostic.","version":"0.1.0","keywords":["fatturapa","invoicing","italy"],"npm":"https://www.npmjs.com/package/@poligold/fatturapa","repo":"https://github.com/PoliGold92/fatturapa","pages":"https://poligold92.github.io/fatturapa/","stars":0,"downloads":0,"release":null,"updated":"2026-12-10T00:00:00.000Z"},
-    {"name":"@poligold/eu-identifiers","description":"Validate and format European identifiers (VAT, IBAN, tax codes) with zero dependencies.","version":"0.1.0","keywords":["vat","iban","validation"],"npm":"https://www.npmjs.com/package/@poligold/eu-identifiers","repo":"https://github.com/PoliGold92/eu-identifiers","pages":"https://poligold92.github.io/eu-identifiers/","stars":0,"downloads":0,"release":null,"updated":"2026-12-01T00:00:00.000Z"}
+    {
+      "name": "@poligold/a11y-statement",
+      "description": "Turn axe-core results into an EN 301 549 clause mapping and an honest accessibility statement (AGID and EU formats). Framework-agnostic TypeScript.",
+      "version": "0.2.0",
+      "keywords": [
+        "accessibility",
+        "a11y",
+        "axe-core",
+        "wcag",
+        "wcag-2.2"
+      ],
+      "npm": "https://www.npmjs.com/package/@poligold/a11y-statement",
+      "repo": "https://github.com/PoliGold92/a11y-statement",
+      "pages": "https://poligold92.github.io/a11y-statement/",
+      "stars": 0,
+      "downloads": 0,
+      "release": {
+        "tag": "v0.2.0",
+        "url": "https://github.com/PoliGold92/a11y-statement/releases/tag/v0.2.0",
+        "date": "2026-12-18T11:51:23Z"
+      },
+      "updated": "2026-12-18T11:53:28.504Z"
+    },
+    {
+      "name": "@poligold/eu-identifiers",
+      "description": "Validate and format EU VAT numbers, Italian Partita IVA and EORI numbers offline. Zero dependencies, works in Angular, React, Node.js and the browser.",
+      "version": "0.1.1",
+      "keywords": [
+        "vat",
+        "vat-number",
+        "partita-iva",
+        "eori",
+        "validation"
+      ],
+      "npm": "https://www.npmjs.com/package/@poligold/eu-identifiers",
+      "repo": "https://github.com/PoliGold92/eu-identifiers",
+      "pages": "https://poligold92.github.io/eu-identifiers/",
+      "stars": 0,
+      "downloads": 214,
+      "release": {
+        "tag": "v0.1.1",
+        "url": "https://github.com/PoliGold92/eu-identifiers/releases/tag/v0.1.1",
+        "date": "2026-12-18T08:44:04Z"
+      },
+      "updated": "2026-12-18T08:45:39.466Z"
+    },
+    {
+      "name": "@poligold/fatturapa",
+      "description": "Generate and validate Italian FatturaPA e-invoices (XML) in TypeScript, offline. Typed model, totals calculation and SdI checks. Works in Angular, React, Vue and Node.js.",
+      "version": "0.1.1",
+      "keywords": [
+        "fatturapa",
+        "fattura-elettronica",
+        "e-invoice",
+        "sdi",
+        "xml"
+      ],
+      "npm": "https://www.npmjs.com/package/@poligold/fatturapa",
+      "repo": "https://github.com/PoliGold92/fatturapa",
+      "pages": "https://poligold92.github.io/fatturapa/",
+      "stars": 0,
+      "downloads": 0,
+      "release": {
+        "tag": "v0.1.1",
+        "url": "https://github.com/PoliGold92/fatturapa/releases/tag/v0.1.1",
+        "date": "2026-12-18T08:32:37Z"
+      },
+      "updated": "2026-12-18T08:34:42.215Z"
+    }
   ]
 }
