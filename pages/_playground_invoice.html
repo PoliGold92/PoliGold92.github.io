@@ -1,0 +1,17 @@
+<div class="play card reveal" id="pg-invoice">
+  <form id="inv-form" autocomplete="off">
+    <label for="inv-json">Invoice as JSON</label>
+    <textarea id="inv-json" rows="14" spellcheck="false" aria-describedby="inv-hint"></textarea>
+    <p class="hint" id="inv-hint">Edit it freely. Totals you leave out are calculated, totals you write are checked.</p>
+    <div class="pg-row">
+      <select id="inv-version" aria-label="Schema version">
+        <option value="1.2.3">Schema 1.2.3 (in force)</option>
+        <option value="1.2.4">Schema 1.2.4 (from 11 January 2027)</option>
+      </select>
+    </div>
+    <div class="pg-ex" role="group" aria-label="Examples"></div>
+  </form>
+  <div class="pg-result" id="inv-status" role="status" aria-live="polite"></div>
+  <div id="inv-out"></div>
+  <p class="sub" style="margin:1rem 0 0">Runs offline in your browser. It prepares and checks the file: it does not sign it, send it to the SdI or read existing invoices.</p>
+</div>

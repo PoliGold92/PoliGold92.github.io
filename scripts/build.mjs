@@ -164,6 +164,11 @@ add('/libraries/', {
 
 // ---- one page per library ----
 const playground = await read('pages/_playground.html');
+const playgroundFor = {
+  '@poligold/eu-identifiers': { html: playground, note: 'This runs the published package in your browser. Nothing you type leaves this page.' },
+  '@poligold/fatturapa': { html: await read('pages/_playground_invoice.html'), note: 'Describe an invoice as JSON: the published package completes the totals, checks it against the official schema and the SdI rules, and gives you the XML.' },
+  '@poligold/a11y-statement': { html: await read('pages/_playground_a11y.html'), note: 'Paste axe-core results: the published package maps them to EN 301 549 and writes the accessibility statement.' },
+};
 for (const p of ps) {
   const s = slug(p.name);
   const rows = [
@@ -185,7 +190,7 @@ for (const p of ps) {
 <div class="lib-grid reveal"><div class="card"><div class="install big"><code>npm i ${esc(p.name)}</code><button type="button" data-copy="npm i ${esc(p.name)}">Copy</button></div>
 <div class="tags">${p.keywords.map((k) => `<span>${esc(k)}</span>`).join('')}</div><div class="cta">${links}</div></div>
 <dl class="facts-list card">${rows.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}</dl></div>
-${p.name === '@poligold/eu-identifiers' ? `<div id="playground" class="pg-wrap">${sechead('▶', 'Playground', 'Try it live')}<p class="sub">This runs the published package in your browser. Nothing you type leaves this page.</p>${playground}</div>` : ''}</section>`,
+${playgroundFor[p.name] ? `<div id="playground" class="pg-wrap">${sechead('▶', 'Playground', 'Try it live')}<p class="sub">${playgroundFor[p.name].note}</p>${playgroundFor[p.name].html}</div>` : ''}</section>`,
   });
 }
 

@@ -357,3 +357,11 @@ if ($('#pg-form')) {
   }).catch(() => { status.textContent = 'The playground could not load. Try reloading the page.'; });
 }
 
+
+/* ---------- fatturapa and a11y-statement playgrounds (lazy) ---------- */
+if ($('#pg-invoice') || $('#pg-a11y')) {
+  import('./playgrounds.js').then((m) => m.init({ el, $, mood })).catch(() => {
+    const box = $('#inv-status') ?? $('#a11y-status');
+    if (box) box.textContent = 'The playground could not load. Try reloading the page.';
+  });
+}

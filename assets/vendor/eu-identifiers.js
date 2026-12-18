@@ -1,3 +1,4 @@
+/* @poligold/eu-identifiers@0.1.1 · MIT · vendored from the npm registry by scripts/sync.mjs */
 // src/checksum.ts
 /** Numeric value of the digit at `index`, or `NaN` when it is not a digit. */
 function digitAt(value, index) {

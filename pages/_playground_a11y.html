@@ -1,0 +1,25 @@
+<div class="play card reveal" id="pg-a11y">
+  <form id="a11y-form" autocomplete="off">
+    <label for="a11y-json">axe-core results (JSON)</label>
+    <textarea id="a11y-json" rows="12" spellcheck="false"></textarea>
+    <div class="pg-row">
+      <select id="a11y-standard" aria-label="EN 301 549 edition">
+        <option value="4.1.1">EN 301 549 v4.1.1 (WCAG 2.2)</option>
+        <option value="3.2.1">EN 301 549 v3.2.1 (WCAG 2.1)</option>
+      </select>
+      <select id="a11y-locale" aria-label="Statement language">
+        <option value="en">English</option>
+        <option value="it">Italiano</option>
+      </select>
+    </div>
+    <div class="pg-ex" role="group" aria-label="Actions">
+      <button type="button" class="btn" id="a11y-example">Load the example</button>
+      <button type="button" class="btn" id="a11y-copy">Copy HTML</button>
+      <button type="button" class="btn" id="a11y-download">Download HTML</button>
+    </div>
+  </form>
+  <div class="pg-result" id="a11y-status" role="status" aria-live="polite"></div>
+  <div id="a11y-out"></div>
+  <iframe class="pg-preview" id="a11y-preview" title="Preview of the generated accessibility statement" sandbox=""></iframe>
+  <p class="sub" style="margin:1rem 0 0">Runs offline in your browser. With automated results alone the status can never be “fully compliant”: manual checks are needed for that.</p>
+</div>

@@ -71,16 +71,18 @@ for (const name of names) {
     updated: packument.time?.[version] ?? new Date().toISOString(),
   });
 }
-// Vendor the playground library from the registry so the site runs the published build.
-const euVersion = projects.find((p) => p.name === `${scope}eu-identifiers`)?.version;
-if (euVersion) {
-  const src = await fetch(
-    `https://cdn.jsdelivr.net/npm/${scope}eu-identifiers@${euVersion}/dist/index.js`,
-  ).then((r) => (r.ok ? r.text() : ''));
-  if (src.includes('validateVat')) {
-    await mkdir(new URL('../assets/vendor/', import.meta.url), { recursive: true });
-    await writeFile(new URL('../assets/vendor/eu-identifiers.js', import.meta.url), src);
-  }
+// Vendor the playground libraries from the registry so the site runs the published builds.
+await mkdir(new URL('../assets/vendor/', import.meta.url), { recursive: true });
+for (const short of ['eu-identifiers', 'fatturapa', 'a11y-statement']) {
+  const pkg = projects.find((p) => p.name === `${scope}${short}`);
+  if (!pkg?.version) continue;
+  const src = await fetch(`https://cdn.jsdelivr.net/npm/${pkg.name}@${pkg.version}/dist/index.js`).then((r) =>
+    r.ok ? r.text() : '',
+  );
+  if (!src.includes('export')) continue;
+  const local = src.replaceAll(`"${scope}eu-identifiers"`, '"./eu-identifiers.js"');
+  const header = `/* ${pkg.name}@${pkg.version} · MIT · vendored from the npm registry by scripts/sync.mjs */\n`;
+  await writeFile(new URL(`../assets/vendor/${short}.js`, import.meta.url), header + local);
 }
 projects.sort((a, b) => new Date(b.updated) - new Date(a.updated));
 const out = { generatedAt: new Date().toISOString(), projects };

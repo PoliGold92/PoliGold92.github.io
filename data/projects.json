@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-18T14:46:57.672Z",
+  "generatedAt": "2026-12-18T15:06:15.998Z",
   "projects": [
     {
       "name": "@poligold/a11y-statement",
       "description": "Turn axe-core results into an EN 301 549 clause mapping and an honest accessibility statement (AGID and EU formats). Framework-agnostic TypeScript.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "keywords": [
         "accessibility",
         "a11y",
@@ -18,11 +18,11 @@
       "stars": 0,
       "downloads": 0,
       "release": {
-        "tag": "v0.2.0",
-        "url": "https://github.com/PoliGold92/a11y-statement/releases/tag/v0.2.0",
-        "date": "2026-12-18T11:51:23Z"
+        "tag": "v0.3.0",
+        "url": "https://github.com/PoliGold92/a11y-statement/releases/tag/v0.3.0",
+        "date": "2026-12-18T14:54:15Z"
       },
-      "updated": "2026-12-18T11:53:28.504Z"
+      "updated": "2026-12-18T14:57:21.720Z"
     },
     {
       "name": "@poligold/eu-identifiers",
