@@ -1,4 +1,3 @@
-const boot = window.__BOOT__;
 const mood = { ok: 0, bad: 0, tok: 0, tbad: 0 };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -7,15 +6,6 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
-
-async function load() {
-  if (boot) return boot;
-  const [cfg, data] = await Promise.all([
-    fetch('site.config.json').then((r) => r.json()),
-    fetch('data/projects.json').then((r) => r.json()),
-  ]);
-  return { cfg, data };
-}
 
 /* ---------- loader ---------- */
 function runLoader(ready) {
@@ -38,65 +28,7 @@ function runLoader(ready) {
   tick();
 }
 
-/* ---------- content ---------- */
 const fmt = (n) => new Intl.NumberFormat('en', { notation: 'compact' }).format(n);
-const ago = (d) => new Date(d).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' });
-
-function render({ cfg, data }) {
-  $('#tagline').textContent = cfg.tagline;
-  $('#yr').textContent = new Date().getFullYear();
-  $('#gh-link').href = cfg.links.github;
-  $('#gen').textContent = `Last sync: ${ago(data.generatedAt)}.`;
-  const ps = data.projects;
-  const downloads = ps.reduce((a, p) => a + p.downloads, 0);
-  const stars = ps.reduce((a, p) => a + p.stars, 0);
-  const stats = [
-    [ps.length, 'libraries'],
-    [ps.filter((p) => p.version).length, 'versions published'],
-    ...(downloads > 0 ? [[downloads, 'downloads / month']] : []),
-    ...(stars > 0 ? [[stars, 'GitHub stars']] : []),
-    [0, 'runtime dependencies'],
-  ];
-  const sl = $('#stats');
-  for (const [v, label] of stats) {
-    const b = el('b', { textContent: '0' });
-    b.dataset.to = String(v);
-    sl.append(el('li', {}, b, el('span', { textContent: label })));
-  }
-  const grid = $('#grid');
-  for (const p of ps) {
-    const link = (href, text) => (href ? el('a', { href, target: '_blank', rel: 'noopener noreferrer', textContent: text }) : '');
-    grid.append(
-      el('article', { className: 'card tilt reveal' },
-        el('div', { className: 'pkg-top' }, el('span', { className: 'ver', textContent: `v${p.version}` }),
-          p.stars > 0 || p.downloads > 0 ? el('span', { className: 'meta', textContent: `★ ${fmt(p.stars)} · ↓ ${fmt(p.downloads)}` }) : ''),
-        el('h3', { textContent: p.name }),
-        el('p', { textContent: p.description }),
-        el('div', { className: 'tags' }, ...p.keywords.map((k) => el('span', { textContent: k }))),
-        el('div', { className: 'install' }, el('code', { textContent: `npm i ${p.name}` }),
-          el('button', { type: 'button', textContent: 'Copy', onclick: async (e) => {
-            try { await navigator.clipboard.writeText(`npm i ${p.name}`); e.currentTarget.textContent = 'Copied'; }
-            catch { e.currentTarget.textContent = 'Copy failed'; }
-            const b = e.currentTarget; setTimeout(() => { b.textContent = 'Copy'; }, 2000);
-          } })),
-        el('div', { className: 'links' }, link(p.pages, 'Docs & playground'), link(p.npm, 'npm'), link(p.repo, 'GitHub'))),
-    );
-  }
-  const tl = $('#timeline');
-  const rel = ps.map((p) => ({ name: p.name, tag: p.release?.tag ?? `v${p.version}`, url: p.release?.url ?? p.npm, date: p.release?.date ?? p.updated }))
-    .sort((a, b) => new Date(b.date) - new Date(a.date));
-  for (const r of rel) {
-    tl.append(el('li', { className: 'reveal' }, el('time', { dateTime: r.date, textContent: ago(r.date) }), el('br'),
-      el('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', textContent: `${r.name} ${r.tag}` })));
-  }
-  if (cfg.links.email) $('#mail-cta').href = `mailto:${cfg.links.email}`; else $('#mail-cta').remove();
-  const soc = $('#socials');
-  const labels = { github: 'GitHub', npm: 'npm', reddit: 'Reddit', linkedin: 'LinkedIn', email: 'Email' };
-  for (const [k, v] of Object.entries(cfg.links)) {
-    if (!v || k === 'email') continue;
-    soc.append(el('a', { className: k === 'github' ? 'btn primary' : 'btn', href: k === 'email' ? `mailto:${v}` : v, target: '_blank', rel: 'noopener noreferrer', textContent: labels[k] ?? k }));
-  }
-}
 
 /* ---------- motion ---------- */
 function splitWords() {
@@ -203,14 +135,6 @@ function gl3d() {
     gl.viewport(0, 0, cv.width, cv.height);
   };
   addEventListener('resize', fit); fit();
-  const contact = $('#contact');
-  const fade = () => {
-    const top = contact.getBoundingClientRect().top;
-    const k = Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight * 0.7)));
-    cv.style.opacity = String(1 - 0.75 * k);
-  };
-  addEventListener('scroll', fade, { passive: true });
-  fade();
   let vis = true;
   let lastMs = 0;
   document.addEventListener('visibilitychange', () => (vis = !document.hidden));
@@ -233,13 +157,50 @@ function gl3d() {
 
 /* ---------- go ---------- */
 const ready = { done: false };
-runLoader(ready);
+if ($('#loader')) runLoader(ready);
+else document.body.classList.add('ready');
 splitWords();
-load().then((d) => {
-  render(d);
-  reveals(); tilt(); cursor(); gl3d();
-  ready.done = true;
+reveals(); tilt(); cursor(); gl3d();
+ready.done = true;
+if ($('.page-head')) document.querySelectorAll('.page-head .reveal').forEach((e, i) => setTimeout(() => e.classList.add('in'), 120 + i * 100));
+
+/* legacy anchors from the one-page version */
+if (location.pathname === '/' && location.hash) {
+  const map = { '#libraries': '/libraries/', '#career': '/career/', '#about': '/about/', '#contact': '/contact/', '#news': '/libraries/', '#stack': '/', '#playground': '/libraries/eu-identifiers/#playground' };
+  if (map[location.hash]) location.replace(map[location.hash]);
+}
+
+/* copy buttons */
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest?.('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
+  catch { b.textContent = 'Copy failed'; }
+  setTimeout(() => { b.textContent = 'Copy'; }, 2000);
 });
+
+/* mobile menu */
+{
+  const btn = $('.menu-btn');
+  const navEl = $('#primary-nav');
+  const close = () => { btn.setAttribute('aria-expanded', 'false'); navEl.classList.remove('open'); };
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    navEl.classList.toggle('open', open);
+    if (open) navEl.querySelector('a')?.focus();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && navEl.classList.contains('open')) { close(); btn.focus(); }
+    if (e.key === 'Tab' && navEl.classList.contains('open')) {
+      const f = [btn, ...navEl.querySelectorAll('a')];
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+  navEl.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+}
 
 {
   const line = document.getElementById('career-line');
@@ -279,7 +240,7 @@ load().then((d) => {
 }
 
 /* ---------- share this site ---------- */
-{
+if ($('#share')) {
   const url = 'https://poligold92.github.io/';
   const title = 'PoliGold — Small libraries, sharp tools';
   const msg = $('#share-msg');
@@ -298,7 +259,7 @@ load().then((d) => {
 }
 
 /* ---------- playground ---------- */
-{
+if ($('#pg-form')) {
   let lastValid = null;
   let inView = false;
   const applyMood = () => {
@@ -323,7 +284,8 @@ load().then((d) => {
       const r = mode === 'piva' ? lib.validatePartitaIva(v) : mode === 'eori' ? lib.validateEori(v) : lib.validateVat(v);
       status.className = r.valid ? 'ok' : 'bad';
       lastValid = r.valid; applyMood();
-      status.textContent = r.valid ? '✓ Valid' : `✗ Invalid: ${reasons[r.reason] ?? r.reason ?? 'rejected'}`;
+      status.textContent = '';
+      status.append(el('span', { className: 'ic', textContent: r.valid ? '✓' : '✕' }), el('span', { textContent: r.valid ? `Valid${r.formatted ? ` · ${r.formatted}` : ''}` : `Invalid: ${reasons[r.reason] ?? r.reason ?? 'rejected'}` }));
       out.textContent = JSON.stringify(r, null, 2);
     };
     form.addEventListener('input', run);

@@ -1,0 +1,21 @@
+<div class="play card reveal">
+      <form id="pg-form" autocomplete="off">
+        <label for="pg-in">Number to check</label>
+        <div class="pg-row">
+          <input id="pg-in" name="n" type="text" inputmode="text" spellcheck="false" value="IT12345670017" maxlength="40">
+          <select id="pg-mode" aria-label="Check type">
+            <option value="vat">EU VAT</option>
+            <option value="piva">Partita IVA</option>
+            <option value="eori">EORI</option>
+          </select>
+        </div>
+        <div class="pg-ex" role="group" aria-label="Examples">
+          <button type="button" class="btn" data-v="IT12345670017" data-m="vat">Valid IT VAT</button>
+          <button type="button" class="btn" data-v="DE136695977" data-m="vat">Bad German checksum</button>
+          <button type="button" class="btn" data-v="12345670017" data-m="piva">Partita IVA</button>
+        </div>
+      </form>
+      <p id="pg-status" role="status" aria-live="polite"></p>
+      <pre id="pg-out" aria-label="Result"></pre>
+      <p class="sub" style="margin:1rem 0 0">A valid result means format and check digits are correct, not that the company is registered.</p>
+    </div>
