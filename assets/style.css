@@ -118,3 +118,4 @@ footer{text-align:center;color:var(--mut);padding:3rem 1rem;border-top:1px solid
 #pg-status{margin-top:1.2rem;font-weight:700;font-size:1.1rem;min-height:1.6em}#pg-status.ok{color:var(--b)}#pg-status.bad{color:var(--c)}
 #pg-out{margin-top:.6rem;padding:1rem;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--line);color:var(--mut);font:.85rem/1.5 ui-monospace,monospace;overflow:auto;white-space:pre-wrap}
 .install{display:flex;align-items:center;gap:.5rem;margin-top:1rem}.install code{flex:1;overflow:auto;white-space:nowrap}.install button{font:inherit;font-size:.75rem;color:inherit;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;cursor:pointer}
+.nav nav a{white-space:nowrap}

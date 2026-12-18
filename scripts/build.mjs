@@ -26,6 +26,8 @@ const itemList = {
   })),
 };
 html = html.replace('<!--JSONLD-->', `<script type="application/ld+json">${JSON.stringify(itemList).replaceAll('<', '\\u003c')}</script>`);
+const v = Date.now().toString(36);
+html = html.replace('assets/style.css"', `assets/style.css?v=${v}"`).replace('assets/app.js"', `assets/app.js?v=${v}"`);
 await writeFile('dist/index.html', html);
 await cp('404.html', 'dist/404.html');
 const site = cfg.siteUrl;

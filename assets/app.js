@@ -1,4 +1,5 @@
 const boot = window.__BOOT__;
+const mood = { ok: 0, bad: 0, tok: 0, tbad: 0 };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, props = {}, ...kids) => {
@@ -171,14 +172,14 @@ function gl3d() {
     pos[i * 4 + 2] = 0.35 * Math.sin(t * (2 / 3) * 3 / 2 * 2) + jitter();
     pos[i * 4 + 3] = Math.random();
   }
-  const vs = `attribute vec4 p;uniform float t,sc,asp;uniform vec2 m;varying float v;
+  const vs = `attribute vec4 p;uniform float t,sc,asp;uniform mediump float ok,bad;uniform vec2 m;varying float v;
   mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-  void main(){vec3 q=p.xyz;q.xz*=R(t*.25+m.x*1.2+sc*3.);q.yz*=R(m.y*.8+sc*1.5);
-  q+=.03*vec3(sin(t+p.w*40.),cos(t*1.3+p.w*30.),sin(t*.7+p.w*20.));
+  void main(){vec3 q=p.xyz;q.xz*=R(t*.25*(1.-.7*ok)+m.x*1.2+sc*3.);q.yz*=R(m.y*.8+sc*1.5);
+  q+=.03*(1.-.6*ok+1.6*bad)*vec3(sin(t+p.w*40.),cos(t*1.3+p.w*30.),sin(t*.7+p.w*20.));q.x+=bad*.012*sin(t*30.+p.w*50.);
   float z=q.z;gl_Position=vec4(q.x*(1.-sc*.5)/asp+.35*(1.-sc),q.y*(1.-sc*.5)-.05,0.,1.);gl_Position.xy*=1.5/(2.2-z);
   gl_PointSize=(2.+3.*p.w)*(1.2+z)*min(1.6,1./asp+.6);v=.5+.5*sin(p.w*6.28+t+z*3.);}`;
-  const fs = `precision mediump float;varying float v;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(d));
-  vec3 c=mix(vec3(.49,.36,1.),vec3(.1,.89,.76),v);gl_FragColor=vec4(c,a*.85);}`;
+  const fs = `precision mediump float;varying float v;uniform mediump float ok,bad;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(d));
+  vec3 c=mix(vec3(.49,.36,1.),vec3(.1,.89,.76),v);c=mix(c,vec3(.1,.89,.76),ok*.85);c=mix(c,vec3(1.,.36,.66),bad*.85);gl_FragColor=vec4(c,a*.85);}`;
   const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs));
@@ -211,6 +212,7 @@ function gl3d() {
   addEventListener('scroll', fade, { passive: true });
   fade();
   let vis = true;
+  let lastMs = 0;
   document.addEventListener('visibilitychange', () => (vis = !document.hidden));
   (function frame(ms) {
     requestAnimationFrame(frame);
@@ -218,6 +220,10 @@ function gl3d() {
     sx += (mx - sx) * 0.05; sy += (my - sy) * 0.05;
     sc += (Math.min(1, scrollY / innerHeight) - sc) * 0.08;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    const dt = Math.min(0.05, (ms - (lastMs || ms)) / 1000); lastMs = ms;
+    const k = 1 - Math.exp(-dt / 0.2);
+    mood.ok += (mood.tok - mood.ok) * k; mood.bad += (mood.tbad - mood.bad) * k;
+    gl.uniform1f(U('ok'), mood.ok); gl.uniform1f(U('bad'), mood.bad);
     gl.uniform1f(U('t'), ms / 1000); gl.uniform1f(U('sc'), sc);
     gl.uniform1f(U('asp'), Math.max(1, innerWidth / innerHeight));
     gl.uniform2f(U('m'), sx, sy);
@@ -293,6 +299,14 @@ load().then((d) => {
 
 /* ---------- playground ---------- */
 {
+  let lastValid = null;
+  let inView = false;
+  const applyMood = () => {
+    mood.tok = inView && lastValid === true ? 1 : 0;
+    mood.tbad = inView && lastValid === false ? 1 : 0;
+  };
+  const section = $('#playground');
+  if (section) new IntersectionObserver(([e]) => { inView = e.isIntersecting; applyMood(); }, { threshold: 0.2 }).observe(section);
   const form = $('#pg-form');
   const status = $('#pg-status');
   const out = $('#pg-out');
@@ -308,6 +322,7 @@ load().then((d) => {
       const mode = $('#pg-mode').value;
       const r = mode === 'piva' ? lib.validatePartitaIva(v) : mode === 'eori' ? lib.validateEori(v) : lib.validateVat(v);
       status.className = r.valid ? 'ok' : 'bad';
+      lastValid = r.valid; applyMood();
       status.textContent = r.valid ? '✓ Valid' : `✗ Invalid: ${reasons[r.reason] ?? r.reason ?? 'rejected'}`;
       out.textContent = JSON.stringify(r, null, 2);
     };
@@ -321,3 +336,4 @@ load().then((d) => {
     run();
   }).catch(() => { status.textContent = 'The playground could not load. Try reloading the page.'; });
 }
+
