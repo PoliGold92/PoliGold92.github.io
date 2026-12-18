@@ -304,8 +304,9 @@ document.addEventListener('click', async (e) => {
 
 /* ---------- share this site ---------- */
 if ($('#share')) {
-  const url = 'https://poligold92.github.io/';
-  const title = 'PoliGold — Small libraries, sharp tools';
+  const shareBox = $('#share');
+  const url = shareBox.dataset.url ?? 'https://poligold92.github.io/';
+  const title = shareBox.dataset.title ?? 'PoliGold — Small libraries, sharp tools';
   const msg = $('#share-msg');
   const say = (t) => { msg.textContent = t; setTimeout(() => { msg.textContent = ''; }, 3000); };
   $('#sh-li').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;

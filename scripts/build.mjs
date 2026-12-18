@@ -1,5 +1,6 @@
 // Generates the bilingual multi-page static site into dist/ from templates/, pages/, data/.
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { frontMatter, markdown } from './markdown.mjs';
 
 const read = (f) => readFile(f, 'utf8');
 const cfg = JSON.parse(await read('site.config.json'));
@@ -10,6 +11,7 @@ const LANGS = ['en', 'it'];
 const LOCALE = { en: 'en_GB', it: 'it_IT' };
 const site = cfg.siteUrl;
 const origin = site.replace(/\/$/, '');
+const urlOfLang = (lang, path) => origin + (lang === 'it' ? '/it' : '') + path;
 const v = Date.now().toString(36);
 const year = new Date().getFullYear();
 const today = new Date().toISOString().slice(0, 10);
@@ -44,6 +46,19 @@ const itemList = {
 };
 
 /** Page definitions are built per language; `path` has no language prefix. */
+// ---- blog posts (Markdown with front matter, English only) ----
+const posts = [];
+for (const f of (await readdir('content/blog')).filter((x) => x.endsWith('.md'))) {
+  const { meta, body } = frontMatter(await read(`content/blog/${f}`));
+  const { html, toc } = markdown(body);
+  const words = body.replace(/```[\s\S]*?```/g, ' ').split(/\s+/).filter(Boolean).length;
+  posts.push({
+    slug: f.replace(/\.md$/, ''), title: meta.title, date: meta.date, description: meta.description,
+    tags: Array.isArray(meta.tags) ? meta.tags : [], html, toc, minutes: Math.max(1, Math.round(words / 200)),
+  });
+}
+posts.sort((a, b) => new Date(b.date) - new Date(a.date));
+
 const pages = [];
 const add = (lang, path, o) => pages.push({ lang, path, ...o });
 
@@ -207,6 +222,44 @@ ${playgrounds[s] ? `<div id="playground" class="pg-wrap">${sechead('▶', L.pgTi
 ${cfg.links.email ? `<p class="reveal" style="margin-top:2rem"><a class="btn primary big" href="mailto:${esc(cfg.links.email)}">${C.mail}</a></p>` : ''}</section>`,
   });
 
+  const B = T.blog;
+  const postCard = (post) => `<article class="card tilt reveal"><div class="pkg-top"><span class="ver">${post.minutes} ${B.min}</span><span class="meta">${fmtDate(post.date, lang)}</span></div>
+<h3><a class="card-link" href="/blog/${post.slug}/">${esc(post.title)}</a></h3><p>${esc(post.description)}</p>
+<div class="tags">${post.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div></article>`;
+  add(lang, '/blog/', {
+    page: 'blog',
+    title: B.bt,
+    description: B.bd,
+    jsonld: ld({ '@context': 'https://schema.org', '@type': 'Blog', name: 'PoliGold', url: urlOfLang(lang, '/blog/'), blogPost: posts.map((x) => ({ '@type': 'BlogPosting', headline: x.title, datePublished: x.date, url: `${origin}/blog/${x.slug}/` })) }),
+    extrahead: `<link rel="alternate" type="application/rss+xml" title="PoliGold" href="/blog/feed.xml">`,
+    content: `<section class="page">${head(B.be, B.bh, `${B.bl}${B.note ? ` <em>${B.note}</em>` : ''}`)}<div class="grid">${posts.map(postCard).join('')}</div><p class="reveal" style="margin-top:2rem"><a class="more" href="/blog/feed.xml">${B.rss} →</a></p></section>`,
+  });
+  if (lang === 'en') {
+    for (const post of posts) {
+      const url = `${origin}/blog/${post.slug}/`;
+      const related = posts.filter((x) => x.slug !== post.slug).sort((a, b) => b.tags.filter((t) => post.tags.includes(t)).length - a.tags.filter((t) => post.tags.includes(t)).length).slice(0, 2);
+      add(lang, `/blog/${post.slug}/`, {
+        page: 'blog',
+        single: true,
+        title: `${post.title} — PoliGold`,
+        description: post.description,
+        ogtype: 'article',
+        langhref: '/it/blog/',
+        jsonld: ld({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.description, datePublished: post.date, dateModified: post.date, author: { '@type': 'Person', name: 'PoliGold', url: site }, publisher: { '@type': 'Person', name: 'PoliGold' }, mainEntityOfPage: url, image: `${site}assets/og.png`, keywords: post.tags.join(', ') }),
+        content: `<section class="page post"><p class="crumb"><a href="/blog/">${B.back}</a></p>
+<div class="page-head"><p class="eyebrow reveal">${post.tags.map(esc).join(' · ')}</p><h1 class="reveal">${esc(post.title)}</h1>
+<p class="lede reveal">${esc(post.description)}</p><p class="post-meta reveal">${B.by} PoliGold · <time datetime="${esc(post.date)}">${fmtDate(post.date, lang)}</time> · ${post.minutes} ${B.min}</p></div>
+<div class="post-body">
+<nav class="toc" aria-label="${B.toc}"><strong>${B.toc}</strong><ol>${post.toc.filter((x) => x.level === 2).map((x) => `<li><a href="#${x.id}">${esc(x.text)}</a></li>`).join('')}</ol></nav>
+<div class="prose">${post.html}</div></div>
+<div class="share share-bar reveal" id="share" data-url="${url}" data-title="${esc(post.title)}"><h2>${B.shareT}</h2>
+<div class="cta"><button type="button" class="btn" id="copy-link">Copy link</button><a class="btn" id="sh-li" target="_blank" rel="noopener noreferrer" href="#share">LinkedIn</a><a class="btn" id="sh-rd" target="_blank" rel="noopener noreferrer" href="#share">Reddit</a><button type="button" class="btn" id="sh-native" hidden>Share…</button></div>
+<p class="sub" id="share-msg" role="status" aria-live="polite"></p></div>
+${related.length ? `<div class="related"><h2>${B.rel}</h2><div class="grid">${related.map(postCard).join('')}</div></div>` : ''}</section>`,
+      });
+    }
+  }
+
   add(lang, '/404.html', {
     page: '404',
     title: T.nf.title,
@@ -228,21 +281,21 @@ const hasTwin = (path) => path !== '/404.html';
 
 const render = (o) => {
   const T = DICT[o.lang];
-  const twin = hasTwin(o.path);
+  const twin = hasTwin(o.path) && !o.single;
   const alternates = twin
     ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${urlOf(l, o.path)}">`).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${urlOf('en', o.path)}">`
     : '';
   const vars = {
     lang: o.lang, locale: LOCALE[o.lang], title: esc(o.title), description: esc(o.description), url: urlOf(o.lang, o.path), site, v, year,
-    page: o.page, jsonld: o.jsonld ?? '', loader: o.loader ?? '', robots: o.noindex ? '<meta name="robots" content="noindex">\n' : '', alternates,
+    page: o.page, ogtype: o.ogtype ?? 'website', extrahead: o.extrahead ?? '', jsonld: o.jsonld ?? '', loader: o.loader ?? '', robots: o.noindex ? '<meta name="robots" content="noindex">\n' : '', alternates,
     nav: '', content: o.content, skip: T.skip, menu: T.menu, themeToLight: T.themeToLight, themeToDark: T.themeToDark,
     home: `${prefix(o.lang) || ''}/`, otherlang: other(o.lang), otherlang_up: other(o.lang).toUpperCase(),
-    langhref: twin ? prefix(other(o.lang)) + o.path : `${prefix(other(o.lang))}/`, langlabel: other(o.lang) === 'it' ? 'Italiano' : 'English',
+    langhref: o.langhref ?? (twin ? prefix(other(o.lang)) + o.path : `${prefix(other(o.lang))}/`), langlabel: other(o.lang) === 'it' ? 'Italiano' : 'English',
     foot_tag: T.foot.tag, foot_explore: T.foot.explore, foot_libs: T.foot.libs, foot_elsewhere: T.foot.elsewhere, foot_built: T.foot.built, foot_source: T.foot.source,
     foot_extra: o.footExtra ?? '',
   };
   const P = prefix(o.lang);
-  const NAVK = [['home', '/'], ['libraries', '/libraries/'], ['principles', '/principles/'], ['releases', '/releases/'], ['career', '/career/'], ['about', '/about/'], ['contact', '/contact/']];
+  const NAVK = [['home', '/'], ['libraries', '/libraries/'], ['principles', '/principles/'], ['releases', '/releases/'], ['blog', '/blog/'], ['career', '/career/'], ['about', '/about/'], ['contact', '/contact/']];
   vars.nav = NAVK.map(([k, h]) => `<a href="${P}${h}"${k === o.page ? ' aria-current="page"' : ''}>${T.nav[k]}</a>`).join('');
   vars.footnav = NAVK.map(([k, h]) => `<li><a href="${P}${h}">${T.nav[k]}</a></li>`).join('');
   vars.footlibs = ps.map((p) => `<li><a href="${P}/libraries/${slug(p.name)}/">${esc(slug(p.name))}</a></li>`).join('');
@@ -264,12 +317,22 @@ for (const o of pages) {
   await writeFile(`${dir}index.html`, render(o));
 }
 await writeFile('dist/.nojekyll', '');
+const x = (t) => String(t).replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' })[c]);
+await mkdir('dist/blog', { recursive: true });
+await writeFile(
+  'dist/blog/feed.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>PoliGold</title><link>${origin}/blog/</link><description>${x(DICT.en.blog.bd)}</description><language>en</language><atom:link href="${origin}/blog/feed.xml" rel="self" type="application/rss+xml"/>${posts
+    .map((p) => `<item><title>${x(p.title)}</title><link>${origin}/blog/${p.slug}/</link><guid isPermaLink="true">${origin}/blog/${p.slug}/</guid><pubDate>${new Date(p.date).toUTCString()}</pubDate><description>${x(p.description)}</description>${p.tags.map((t) => `<category>${x(t)}</category>`).join('')}</item>`)
+    .join('')}</channel></rss>\n`,
+);
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${site}sitemap.xml\n`);
 const sm = pages
   .filter((o) => o.path !== '/404.html')
   .map(
     (o) =>
-      `<url><loc>${urlOf(o.lang, o.path)}</loc><lastmod>${today}</lastmod>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${urlOf(l, o.path)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${urlOf('en', o.path)}"/></url>`,
+      o.single
+        ? `<url><loc>${urlOf(o.lang, o.path)}</loc><lastmod>${posts.find((x) => o.path.includes(x.slug))?.date ?? today}</lastmod></url>`
+        : `<url><loc>${urlOf(o.lang, o.path)}</loc><lastmod>${today}</lastmod>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${urlOf(l, o.path)}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${urlOf('en', o.path)}"/></url>`,
   )
   .join('');
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${sm}</urlset>\n`);

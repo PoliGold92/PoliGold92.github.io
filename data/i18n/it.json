@@ -11,7 +11,8 @@
   "releases": "Release",
   "career": "Carriera",
   "about": "Chi sono",
-  "contact": "Contatti"
+  "contact": "Contatti",
+  "blog": "Blog"
  },
  "foot": {
   "tag": "Piccole librerie, strumenti affilati. TypeScript open source su npm.",
@@ -136,5 +137,21 @@
   "title": "Non trovata — PoliGold",
   "text": "Questa pagina è uscita dall’orbita.",
   "home": "Torna alla home"
+ },
+ "blog": {
+  "bt": "Blog — PoliGold",
+  "bd": "Appunti su pubblicazione di librerie TypeScript su npm, sicurezza della supply chain e progettazione di librerie.",
+  "be": "Blog",
+  "bh": "Appunti dal laboratorio",
+  "bl": "Quello che imparo costruendo e pubblicando le librerie PoliGold.",
+  "min": "min di lettura",
+  "by": "Di",
+  "toc": "In questa pagina",
+  "rel": "Continua a leggere",
+  "shareT": "Condividi l’articolo",
+  "rss": "Feed RSS",
+  "note": "Gli articoli del blog sono scritti in inglese.",
+  "back": "← Blog",
+  "tags": "Tag"
  }
 }

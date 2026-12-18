@@ -11,7 +11,8 @@
   "releases": "Releases",
   "career": "Career",
   "about": "About",
-  "contact": "Contact"
+  "contact": "Contact",
+  "blog": "Blog"
  },
  "foot": {
   "tag": "Small libraries, sharp tools. Open source TypeScript on npm.",
@@ -136,5 +137,21 @@
   "title": "Not found — PoliGold",
   "text": "This page drifted out of orbit.",
   "home": "Back home"
+ },
+ "blog": {
+  "bt": "Blog — PoliGold",
+  "bd": "Notes on publishing TypeScript libraries to npm, supply-chain security and library design.",
+  "be": "Blog",
+  "bh": "Notes from the workshop",
+  "bl": "What I learn building and publishing the PoliGold libraries.",
+  "min": "min read",
+  "by": "By",
+  "toc": "On this page",
+  "rel": "Keep reading",
+  "shareT": "Share this post",
+  "rss": "RSS feed",
+  "note": "",
+  "back": "← Blog",
+  "tags": "Tags"
  }
 }
