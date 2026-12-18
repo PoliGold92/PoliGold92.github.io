@@ -1,6 +1,6 @@
 # PoliGold92.github.io
 
-Personal showcase for Andrea Polidoro and the `@poligold/*` npm libraries. Plain HTML/CSS/JS with a WebGL 3D hero: no framework, no dependencies, no build step beyond a tiny Node script.
+Showcase for PoliGold and the `@poligold/*` npm libraries. Plain HTML/CSS/JS with a WebGL 3D hero: no framework, no dependencies, no build step beyond a tiny Node script.
 
 ## How it stays up to date
 
