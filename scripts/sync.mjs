@@ -1,6 +1,6 @@
 // Builds data/projects.json from the npm registry (scope) and the GitHub API.
 // Zero dependencies. Runs in CI on every release, on a schedule and on demand.
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const cfg = JSON.parse(await readFile(new URL('../site.config.json', import.meta.url), 'utf8'));
 const gh = (path) =>
@@ -70,6 +70,17 @@ for (const name of names) {
       : null,
     updated: packument.time?.[version] ?? new Date().toISOString(),
   });
+}
+// Vendor the playground library from the registry so the site runs the published build.
+const euVersion = projects.find((p) => p.name === `${scope}eu-identifiers`)?.version;
+if (euVersion) {
+  const src = await fetch(
+    `https://cdn.jsdelivr.net/npm/${scope}eu-identifiers@${euVersion}/dist/index.js`,
+  ).then((r) => (r.ok ? r.text() : ''));
+  if (src.includes('validateVat')) {
+    await mkdir(new URL('../assets/vendor/', import.meta.url), { recursive: true });
+    await writeFile(new URL('../assets/vendor/eu-identifiers.js', import.meta.url), src);
+  }
 }
 projects.sort((a, b) => new Date(b.updated) - new Date(a.updated));
 const out = { generatedAt: new Date().toISOString(), projects };

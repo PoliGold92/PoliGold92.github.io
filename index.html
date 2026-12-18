@@ -39,7 +39,7 @@
 <header class="nav">
   <a href="#top" class="logo" aria-label="Home"><span>PG</span></a>
   <nav aria-label="Primary">
-    <a href="#libraries">Libraries</a><a href="#stack">Principles</a><a href="#about">About</a><a href="#career">Career</a><a href="#news">Releases</a><a href="#contact">Contact</a>
+    <a href="#libraries">Libraries</a><a href="#playground">Try it</a><a href="#stack">Principles</a><a href="#about">About</a><a href="#career">Career</a><a href="#news">Releases</a><a href="#contact">Contact</a>
   </nav>
 </header>
 
@@ -63,6 +63,32 @@
     <h2 class="reveal">Libraries</h2>
     <p class="sub reveal">Updated automatically on every release. <span id="gen"></span></p>
     <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="playground">
+    <h2 class="reveal">Try it live</h2>
+    <p class="sub reveal">This runs the published <code>@poligold/eu-identifiers</code> package in your browser. Nothing you type leaves this page.</p>
+    <div class="play card reveal">
+      <form id="pg-form" autocomplete="off">
+        <label for="pg-in">Number to check</label>
+        <div class="pg-row">
+          <input id="pg-in" name="n" type="text" inputmode="text" spellcheck="false" value="IT12345670017" maxlength="40">
+          <select id="pg-mode" aria-label="Check type">
+            <option value="vat">EU VAT</option>
+            <option value="piva">Partita IVA</option>
+            <option value="eori">EORI</option>
+          </select>
+        </div>
+        <div class="pg-ex" role="group" aria-label="Examples">
+          <button type="button" class="btn" data-v="IT12345670017" data-m="vat">Valid IT VAT</button>
+          <button type="button" class="btn" data-v="DE136695977" data-m="vat">Bad German checksum</button>
+          <button type="button" class="btn" data-v="12345670017" data-m="piva">Partita IVA</button>
+        </div>
+      </form>
+      <p id="pg-status" role="status" aria-live="polite"></p>
+      <pre id="pg-out" aria-label="Result"></pre>
+      <p class="sub" style="margin:1rem 0 0">A valid result means format and check digits are correct, not that the company is registered.</p>
+    </div>
   </section>
 
   <section id="about">

@@ -72,6 +72,12 @@ function render({ cfg, data }) {
         el('h3', { textContent: p.name }),
         el('p', { textContent: p.description }),
         el('div', { className: 'tags' }, ...p.keywords.map((k) => el('span', { textContent: k }))),
+        el('div', { className: 'install' }, el('code', { textContent: `npm i ${p.name}` }),
+          el('button', { type: 'button', textContent: 'Copy', onclick: async (e) => {
+            try { await navigator.clipboard.writeText(`npm i ${p.name}`); e.currentTarget.textContent = 'Copied'; }
+            catch { e.currentTarget.textContent = 'Copy failed'; }
+            const b = e.currentTarget; setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+          } })),
         el('div', { className: 'links' }, link(p.pages, 'Docs & playground'), link(p.npm, 'npm'), link(p.repo, 'GitHub'))),
     );
   }
@@ -283,4 +289,35 @@ load().then((d) => {
     n.hidden = false;
     n.addEventListener('click', () => { navigator.share({ title, url }).catch(() => undefined); });
   }
+}
+
+/* ---------- playground ---------- */
+{
+  const form = $('#pg-form');
+  const status = $('#pg-status');
+  const out = $('#pg-out');
+  const reasons = {
+    empty: 'Nothing to check.',
+    'unknown-country': 'Unknown country prefix.',
+    format: 'The shape does not match the country format.',
+    checksum: 'The check digits do not match.',
+  };
+  import('./vendor/eu-identifiers.js').then((lib) => {
+    const run = () => {
+      const v = $('#pg-in').value;
+      const mode = $('#pg-mode').value;
+      const r = mode === 'piva' ? lib.validatePartitaIva(v) : mode === 'eori' ? lib.validateEori(v) : lib.validateVat(v);
+      status.className = r.valid ? 'ok' : 'bad';
+      status.textContent = r.valid ? '✓ Valid' : `✗ Invalid: ${reasons[r.reason] ?? r.reason ?? 'rejected'}`;
+      out.textContent = JSON.stringify(r, null, 2);
+    };
+    form.addEventListener('input', run);
+    form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+    form.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => {
+      $('#pg-in').value = b.dataset.v;
+      $('#pg-mode').value = b.dataset.m;
+      run();
+    }));
+    run();
+  }).catch(() => { status.textContent = 'The playground could not load. Try reloading the page.'; });
 }
