@@ -78,6 +78,8 @@ async function invoice(el, $, status) {
   if (typeof lib.parseXml === 'function') xmlReader(lib, el, $, status, () => lib.generateXml(lib.completeInvoice(base())).xml);
 }
 
+const MAX_XML = 1024 * 1024;
+
 /** Reads an XML invoice with parseXml, then validates it. Shown only when the vendored build has parseXml. */
 function xmlReader(lib, el, $, status, example) {
   $('#xml-box').hidden = false;
@@ -88,7 +90,12 @@ function xmlReader(lib, el, $, status, example) {
   const run = () => {
     out.textContent = '';
     if (ta.value.trim() === '') { box.className = 'pg-result'; box.textContent = ''; return; }
-    const res = lib.parseXml(ta.value);
+    const raw = ta.value;
+    const refuse = (msg) => { status(box, false, msg); };
+    if (raw.length > MAX_XML) { refuse(`The file is too large (limit ${MAX_XML / 1024} KB). Invoices are normally much smaller.`); return; }
+    if (!/^\uFEFF?\s*</.test(raw)) { refuse('This does not look like XML. A signed invoice (.xml.p7m) must have its signature removed first: this reader only accepts plain XML.'); return; }
+    if (/<!DOCTYPE/i.test(raw)) { refuse('Files with a DOCTYPE are refused for safety: FatturaPA invoices do not use one.'); return; }
+    const res = lib.parseXml(raw);
     if (!res.ok) {
       status(box, false, `Could not read the file: ${res.errors.length} problem${res.errors.length === 1 ? '' : 's'}.`);
       out.append(el('ul', { className: 'pg-issues' }, ...res.errors.map((i) => el('li', {}, el('code', { textContent: i.code }), ` ${i.path}`, el('br'), i.message))));
@@ -111,6 +118,8 @@ function xmlReader(lib, el, $, status, example) {
   $('#xml-file').addEventListener('change', async (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    if (/\.p7m$/i.test(f.name)) { ta.value = ''; out.textContent = ''; status(box, false, 'This is a signed invoice (.p7m). Remove the signature first: this reader only accepts plain XML.'); return; }
+    if (f.size > MAX_XML) { ta.value = ''; out.textContent = ''; status(box, false, `The file is too large (limit ${MAX_XML / 1024} KB).`); return; }
     ta.value = await f.text();
     run();
   });

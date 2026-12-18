@@ -1,6 +1,29 @@
 {
-  "generatedAt": "2026-12-18T15:06:15.998Z",
+  "generatedAt": "2026-12-18T17:40:38.792Z",
   "projects": [
+    {
+      "name": "@poligold/fatturapa",
+      "description": "Generate and validate Italian FatturaPA e-invoices (XML) in TypeScript, offline. Typed model, totals calculation and SdI checks. Works in Angular, React, Vue and Node.js.",
+      "version": "0.2.0",
+      "keywords": [
+        "fatturapa",
+        "fattura-elettronica",
+        "e-invoice",
+        "sdi",
+        "xml"
+      ],
+      "npm": "https://www.npmjs.com/package/@poligold/fatturapa",
+      "repo": "https://github.com/PoliGold92/fatturapa",
+      "pages": "https://poligold92.github.io/fatturapa/",
+      "stars": 0,
+      "downloads": 0,
+      "release": {
+        "tag": "v0.2.0",
+        "url": "https://github.com/PoliGold92/fatturapa/releases/tag/v0.2.0",
+        "date": "2026-12-18T17:38:41Z"
+      },
+      "updated": "2026-12-18T17:39:55.748Z"
+    },
     {
       "name": "@poligold/a11y-statement",
       "description": "Turn axe-core results into an EN 301 549 clause mapping and an honest accessibility statement (AGID and EU formats). Framework-agnostic TypeScript.",
@@ -46,29 +69,6 @@
         "date": "2026-12-18T08:44:04Z"
       },
       "updated": "2026-12-18T08:45:39.466Z"
-    },
-    {
-      "name": "@poligold/fatturapa",
-      "description": "Generate and validate Italian FatturaPA e-invoices (XML) in TypeScript, offline. Typed model, totals calculation and SdI checks. Works in Angular, React, Vue and Node.js.",
-      "version": "0.1.1",
-      "keywords": [
-        "fatturapa",
-        "fattura-elettronica",
-        "e-invoice",
-        "sdi",
-        "xml"
-      ],
-      "npm": "https://www.npmjs.com/package/@poligold/fatturapa",
-      "repo": "https://github.com/PoliGold92/fatturapa",
-      "pages": "https://poligold92.github.io/fatturapa/",
-      "stars": 0,
-      "downloads": 0,
-      "release": {
-        "tag": "v0.1.1",
-        "url": "https://github.com/PoliGold92/fatturapa/releases/tag/v0.1.1",
-        "date": "2026-12-18T08:32:37Z"
-      },
-      "updated": "2026-12-18T08:34:42.215Z"
     }
   ]
 }
