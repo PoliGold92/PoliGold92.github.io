@@ -101,3 +101,4 @@ footer{text-align:center;color:var(--mut);padding:3rem 1rem;border-top:1px solid
 [data-motion="off"] #gl{display:none}
 [data-motion="off"] .reveal,[data-motion="off"] .bul li,[data-motion="off"] .chips li,[data-motion="off"] [data-split] .w{opacity:1!important;transform:none!important;filter:none!important}
 @media(max-width:560px){.nav nav a:nth-child(n+3){display:none}.motion-toggle{bottom:.6rem;right:.6rem}}
+#gl{transition:opacity .4s ease-out}

@@ -86,7 +86,7 @@ function render({ cfg, data }) {
   const soc = $('#socials');
   const labels = { github: 'GitHub', npm: 'npm', reddit: 'Reddit', linkedin: 'LinkedIn', email: 'Email' };
   for (const [k, v] of Object.entries(cfg.links)) {
-    if (!v) continue;
+    if (!v || k === 'email') continue;
     soc.append(el('a', { className: k === 'github' ? 'btn primary' : 'btn', href: k === 'email' ? `mailto:${v}` : v, target: '_blank', rel: 'noopener noreferrer', textContent: labels[k] ?? k }));
   }
 }
@@ -196,6 +196,14 @@ function gl3d() {
     gl.viewport(0, 0, cv.width, cv.height);
   };
   addEventListener('resize', fit); fit();
+  const contact = $('#contact');
+  const fade = () => {
+    const top = contact.getBoundingClientRect().top;
+    const k = Math.min(1, Math.max(0, (innerHeight - top) / (innerHeight * 0.7)));
+    cv.style.opacity = String(1 - 0.75 * k);
+  };
+  addEventListener('scroll', fade, { passive: true });
+  fade();
   let vis = true;
   document.addEventListener('visibilitychange', () => (vis = !document.hidden));
   (function frame(ms) {
