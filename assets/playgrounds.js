@@ -91,6 +91,7 @@ async function a11y(el, $, status) {
   const ta = $('#a11y-json');
   const std = $('#a11y-standard');
   const loc = $('#a11y-locale');
+  const prof = $('#a11y-profile');
   const out = $('#a11y-out');
   const box = $('#a11y-status');
   const prev = $('#a11y-preview');
@@ -119,13 +120,14 @@ async function a11y(el, $, status) {
     const s = conf.summary;
     status(box, conf.failing.length === 0, `Status: ${conf.status} · ${s.fail} failing, ${s.unverified} unverified of ${s.total} clauses`);
     if (conf.failing.length) out.append(el('ul', { className: 'pg-issues' }, ...conf.failing.map((c) => el('li', {}, el('code', { textContent: c.clause }), ` ${c.title}`))));
-    html = lib.renderHtml(statement, { document: true });
+    html = lib.renderHtml(statement, { document: true, profile: prof.value });
     prev.srcdoc = html;
   };
   ta.value = JSON.stringify(EXAMPLE, null, 2);
   ta.addEventListener('input', run);
   std.addEventListener('change', run);
   loc.addEventListener('change', run);
+  prof.addEventListener('change', run);
   $('#a11y-example').addEventListener('click', () => { ta.value = JSON.stringify(EXAMPLE, null, 2); run(); });
   $('#a11y-copy').addEventListener('click', async (e) => {
     const b = e.currentTarget;
