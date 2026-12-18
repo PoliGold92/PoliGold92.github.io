@@ -87,7 +87,7 @@ for (const lang of LANGS) {
       .map(([h, t]) => `<a href="${esc(h)}"${h.startsWith('/') ? '' : ' target="_blank" rel="noopener noreferrer"'}>${t}</a>`)
       .join('');
     return `<article class="card tilt reveal"><div class="pkg-top"><span class="ver">v${esc(p.version)}</span>${meta}</div>
-<h3><a class="card-link" href="${link(`/libraries/${slug(p.name)}/`)}">${esc(p.name)}</a></h3><p>${esc(p.description)}</p>
+<h3 style="view-transition-name:lib-${slug(p.name)}"><a class="card-link" href="${link(`/libraries/${slug(p.name)}/`)}">${esc(p.name)}</a></h3><p>${esc(p.description)}</p>
 <div class="tags">${p.keywords.map((k) => `<span>${esc(k)}</span>`).join('')}</div>
 <div class="install"><code>npm i ${esc(p.name)}</code><button type="button" data-copy="npm i ${esc(p.name)}">Copy</button></div>
 <div class="links">${links}</div></article>`;
@@ -112,8 +112,8 @@ for (const lang of LANGS) {
     .map((r) => `<li class="reveal"><time datetime="${esc(r.date)}">${fmtDate(r.date, lang)}</time><br><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.name)} ${esc(r.tag)}</a></li>`)
     .join('')}</ol>`;
 
-  const head = (eyebrow, h1, sub = '') =>
-    `<div class="page-head"><p class="eyebrow reveal">${eyebrow}</p><h1 class="reveal">${h1}</h1>${sub ? `<p class="lede reveal">${sub}</p>` : ''}</div>`;
+  const head = (eyebrow, h1, sub = '', vt = '') =>
+    `<div class="page-head"><p class="eyebrow reveal">${eyebrow}</p><h1 class="reveal"${vt ? ` style="view-transition-name:${vt}"` : ''}>${h1}</h1>${sub ? `<p class="lede reveal">${sub}</p>` : ''}</div>`;
   const sechead = (n, label, title, href = '', more = '') =>
     `<div class="sec-head reveal"><p class="eyebrow"><span>${n}</span> ${label}</p><h2>${title}</h2>${href ? `<a class="more" href="${href}">${more} →</a>` : ''}</div>`;
   const peek = (rows) => `<ul class="peek reveal">${rows.map(([a, b]) => `<li><strong>${a}</strong> ${b}</li>`).join('')}</ul>`;
@@ -193,7 +193,7 @@ for (const lang of LANGS) {
       title: `${p.name} — PoliGold`,
       description: p.description,
       jsonld: ld({ '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', name: p.name, description: p.description, codeRepository: p.repo, programmingLanguage: 'TypeScript', url: p.npm, version: p.version }),
-      content: `<section class="page"><p class="crumb"><a href="${link('/libraries/')}">${L.back}</a></p>${head(L.kind, esc(p.name), esc(p.description))}
+      content: `<section class="page"><p class="crumb"><a href="${link('/libraries/')}">${L.back}</a></p>${head(L.kind, esc(p.name), esc(p.description), `lib-${s}`)}
 <div class="lib-grid reveal"><div class="card"><div class="install big"><code>npm i ${esc(p.name)}</code><button type="button" data-copy="npm i ${esc(p.name)}">Copy</button></div>
 <div class="tags">${p.keywords.map((k) => `<span>${esc(k)}</span>`).join('')}</div><div class="cta">${links}</div></div>
 <dl class="facts-list card">${rows.map(([k, val]) => `<div><dt>${k}</dt><dd>${val}</dd></div>`).join('')}</dl></div>

@@ -234,3 +234,14 @@ section.page{padding-top:9rem}
 @media(prefers-reduced-motion:reduce){.progress{display:none}.logo span{animation:none}}
 
 .foot-note a,.prose a,.sub a,.crumb a{text-decoration:underline;text-underline-offset:3px}
+
+/* ===== motion polish ===== */
+.tilt-btn{position:fixed;left:14px;bottom:14px;z-index:45;font:inherit;font-size:.78rem;color:var(--fg);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:.45rem .9rem;backdrop-filter:blur(12px);cursor:pointer}
+.tilt-btn[aria-pressed="true"]{border-color:var(--b)}
+::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root){animation:vt-out .3s ease both}
+::view-transition-new(root){animation:vt-in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(root),::view-transition-new(root){animation:none}}
+[data-motion="off"] ::view-transition-group(*),[data-motion="off"]::view-transition-old(root),[data-motion="off"]::view-transition-new(root){animation:none}

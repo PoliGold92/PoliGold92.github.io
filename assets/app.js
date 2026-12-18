@@ -9,6 +9,16 @@ const el = (tag, props = {}, ...kids) => {
 
 /* ---------- loader ---------- */
 function runLoader(ready) {
+  /* the intro plays once per browser session; afterwards pages open instantly */
+  let seen = false;
+  try { seen = sessionStorage.getItem('pg-seen') === '1'; sessionStorage.setItem('pg-seen', '1'); } catch { /* storage blocked */ }
+  if (seen || reduce) {
+    const l = $('#loader');
+    l.style.display = 'none';
+    document.body.classList.add('ready');
+    document.querySelectorAll('.hero .reveal').forEach((e, i) => setTimeout(() => e.classList.add('in'), 80 + i * 90));
+    return;
+  }
   const n = $('#ld-n');
   const ring = $('#loader circle');
   let p = 0;
@@ -19,7 +29,7 @@ function runLoader(ready) {
     if (p > 100) p = 100;
     n.textContent = Math.round(p);
     ring.style.strokeDashoffset = 276 - (276 * p) / 100;
-    if (p >= 100 && performance.now() - t0 > 900) {
+    if (p >= 100 && performance.now() - t0 > 600) {
       $('#loader').classList.add('done');
       document.body.classList.add('ready');
       document.querySelectorAll('.hero .reveal').forEach((e, i) => setTimeout(() => e.classList.add('in'), 500 + i * 120));
@@ -117,11 +127,14 @@ function gl3d() {
     const th = (i / N) * Math.PI * 10 + (i % 2) * Math.PI;
     shapes[3].set([0.34 * Math.cos(th) + jit(0.04), ((i / N) - 0.5) * 1.7, 0.34 * Math.sin(th) + jit(0.04), w], i * 4);
   }
-  const vs = `attribute vec4 p;attribute vec3 p2;uniform float t,sc,asp,k;uniform mediump float ok,bad;uniform vec2 m;varying float v;
+  const vs = `attribute vec4 p;attribute vec3 p2;uniform float t,sc,asp,ar,wu,fm,pf;uniform mediump float ok,bad;uniform vec2 m,pm,org;varying float v;
   mat2 R(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
-  void main(){vec3 q=mix(p.xyz,p2,k);q.xz*=R(t*.25*(1.-.7*ok)+m.x*1.2+sc*3.);q.yz*=R(m.y*.8+sc*1.5);
+  void main(){float kk=smoothstep(0.,1.,clamp(wu*2.6-length(p.xy-org)*.9,0.,1.));vec3 q=mix(p.xyz,p2,kk);
+  float ef=smoothstep(0.,1.,clamp(fm*1.4-p.w*.4,0.,1.));vec3 sca=vec3(sin(p.w*91.)*2.2,cos(p.w*57.)*2.2,sin(p.w*33.)*1.2);q=mix(sca,q,ef);
+  q.xz*=R(t*.25*(1.-.7*ok)+m.x*1.2+sc*3.);q.yz*=R(m.y*.8+sc*1.5);
   q+=.03*(1.-.6*ok+1.6*bad)*vec3(sin(t+p.w*40.),cos(t*1.3+p.w*30.),sin(t*.7+p.w*20.));q.x+=bad*.012*sin(t*30.+p.w*50.);
   float z=q.z;gl_Position=vec4(q.x*(1.-sc*.5)/asp+.35*(1.-sc),q.y*(1.-sc*.5)-.05,0.,1.);gl_Position.xy*=1.5/(2.2-z);
+  vec2 dd=(gl_Position.xy-pm)*vec2(ar,1.);float rr=length(dd);gl_Position.xy+=dd/(rr+1e-3)/vec2(ar,1.)*pf*.2*exp(-rr*rr*12.);
   gl_PointSize=(2.+3.*p.w)*(1.2+z)*min(1.6,1./asp+.6);v=.5+.5*sin(p.w*6.28+t+z*3.);}`;
   const fs = `precision mediump float;varying float v;uniform mediump float ok,bad;uniform mediump vec3 ca,cb;uniform mediump float lt;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(d));
   vec3 c=mix(ca,cb,v);c=mix(c,vec3(.1,.89,.76),ok*.85);c=mix(c,vec3(1.,.36,.66),bad*.85);c=mix(c,c*.5,lt);gl_FragColor=vec4(c,a*mix(.85,.95,lt));}`;
@@ -176,7 +189,39 @@ function gl3d() {
   let wasLight = false;
   if (document.documentElement.dataset.theme === 'light') { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); wasLight = true; }
   let mx = 0, my = 0, sx = 0, sy = 0, sc = 0;
-  addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+  let org = [0, 0], lastPtr = false, pmx = 0, pmy = 0, fmv = 0, fmT0 = -1;
+  /* elastic cursor push: a damped spring (overshoots, then settles) drives the repulsion strength */
+  let pfv = 0, pfVel = 0, pfTarget = 0, gyro = false;
+  addEventListener('pointermove', (e) => {
+    if (gyro) return;
+    mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5;
+    pmx = (e.clientX / innerWidth) * 2 - 1; pmy = 1 - (e.clientY / innerHeight) * 2;
+    pfTarget = 1; lastPtr = true;
+  });
+  addEventListener('pointerdown', () => { pfVel += 14; });
+  document.documentElement.addEventListener('pointerleave', () => { pfTarget = 0; });
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') pfTarget = 0; });
+  addEventListener('blur', () => { pfTarget = 0; });
+  /* optional tilt (gyroscope) on touch devices, only after an explicit tap */
+  if (matchMedia('(pointer: coarse)').matches && 'DeviceOrientationEvent' in window) {
+    const it = document.documentElement.lang === 'it';
+    const b = el('button', { type: 'button', className: 'tilt-btn', textContent: it ? 'Attiva inclinazione' : 'Enable tilt' });
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', async () => {
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function' && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return;
+      } catch { return; }
+      gyro = true;
+      b.setAttribute('aria-pressed', 'true');
+      b.textContent = it ? 'Inclinazione attiva' : 'Tilt on';
+      addEventListener('deviceorientation', (e) => {
+        mx = Math.max(-0.5, Math.min(0.5, (e.gamma ?? 0) / 60));
+        my = Math.max(-0.5, Math.min(0.5, ((e.beta ?? 45) - 45) / 60));
+        pmx = mx * 2; pmy = -my * 2; pfTarget = 0.6; lastPtr = true;
+      });
+    });
+    document.body.append(b);
+  }
   const fit = () => {
     const d = Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2);
     cv.width = innerWidth * d; cv.height = innerHeight * d;
@@ -193,22 +238,25 @@ function gl3d() {
     sc += (Math.min(1, scrollY / innerHeight) - sc) * 0.08;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const dt = Math.min(0.05, (ms - (lastMs || ms)) / 1000); lastMs = ms;
+    if (fmT0 < 0) fmT0 = ms;
+    fmv = Math.min(1, (ms - fmT0) / 1400);
+    pfVel += (-90 * (pfv - pfTarget) - 9 * pfVel) * dt; pfv += pfVel * dt;
     const kk = 1 - Math.exp(-dt / 0.2);
     mood.ok += (mood.tok - mood.ok) * kk; mood.bad += (mood.tbad - mood.bad) * kk;
     let mixv = 0;
     if (tStart >= 0) {
-      const u = Math.min(1, (ms - tStart) / 1500);
-      mixv = u * u * (3 - 2 * u);
+      const u = Math.min(1, (ms - tStart) / 2000);
+      mixv = u;
       if (u >= 1) { from = to; tStart = -1; mixv = 0; bind(from, to); }
     } else {
       const w = wanted();
-      if (w !== to) { to = w; tStart = ms; bind(from, to); }
+      if (w !== to) { to = w; tStart = ms; org = lastPtr ? [pmx * 0.9, pmy * 0.9] : [0, 0]; bind(from, to); }
     }
     const [ca, cb] = palette(ms / 1000);
     const light = document.documentElement.dataset.theme === 'light';
     if (light !== wasLight) { gl.blendFunc(gl.SRC_ALPHA, light ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE); wasLight = light; }
     gl.uniform1f(U('lt'), light ? 1 : 0);
-    gl.uniform1f(U('k'), mixv);
+    gl.uniform1f(U('wu'), mixv);gl.uniform2f(U('org'), org[0], org[1]);gl.uniform1f(U('fm'), fmv);gl.uniform1f(U('ar'), innerWidth / innerHeight);gl.uniform2f(U('pm'), pmx, pmy);gl.uniform1f(U('pf'), pfv);
     gl.uniform3f(U('ca'), ...ca); gl.uniform3f(U('cb'), ...cb);
     gl.uniform1f(U('ok'), mood.ok); gl.uniform1f(U('bad'), mood.bad);
     gl.uniform1f(U('t'), ms / 1000); gl.uniform1f(U('sc'), sc);
