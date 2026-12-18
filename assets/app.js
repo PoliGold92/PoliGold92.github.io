@@ -265,3 +265,22 @@ load().then((d) => {
   sync();
   document.body.append(btn);
 }
+
+/* ---------- share this site ---------- */
+{
+  const url = 'https://poligold92.github.io/';
+  const title = 'PoliGold — Small libraries, sharp tools';
+  const msg = $('#share-msg');
+  const say = (t) => { msg.textContent = t; setTimeout(() => { msg.textContent = ''; }, 3000); };
+  $('#sh-li').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+  $('#sh-rd').href = `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`;
+  $('#copy-link').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(url); say('Link copied to the clipboard.'); }
+    catch { say('Could not copy. Please copy the address from the browser bar.'); }
+  });
+  if (navigator.share) {
+    const n = $('#sh-native');
+    n.hidden = false;
+    n.addEventListener('click', () => { navigator.share({ title, url }).catch(() => undefined); });
+  }
+}

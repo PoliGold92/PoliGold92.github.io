@@ -102,3 +102,9 @@ footer{text-align:center;color:var(--mut);padding:3rem 1rem;border-top:1px solid
 [data-motion="off"] .reveal,[data-motion="off"] .bul li,[data-motion="off"] .chips li,[data-motion="off"] [data-split] .w{opacity:1!important;transform:none!important;filter:none!important}
 @media(max-width:560px){.nav nav a:nth-child(n+3){display:none}.motion-toggle{bottom:.6rem;right:.6rem}}
 #gl{transition:opacity .4s ease-out}
+
+.share{margin-top:3.5rem;max-width:560px}.share h3{font-size:1.2rem;margin-bottom:1rem}
+.share-card{padding:0;margin-bottom:1.2rem}.share-card img{display:block;width:100%;height:auto;aspect-ratio:1200/630}
+.share-meta{display:grid;gap:.15rem;padding:1rem 1.2rem;border-top:1px solid var(--line)}.share-meta small{color:var(--mut)}.share-meta span{color:var(--mut);font-size:.9rem}
+.share button.btn{font:inherit;font-weight:600;color:inherit;cursor:pointer}.share .sub{margin:.8rem 0 0;min-height:1.6em}
+[hidden]{display:none!important}
