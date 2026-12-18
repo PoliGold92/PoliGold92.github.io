@@ -13,5 +13,19 @@
   </form>
   <div class="pg-result" id="inv-status" role="status" aria-live="polite"></div>
   <div id="inv-out"></div>
+  <div id="xml-box" hidden>
+    <h3 class="pg-sub">Read an XML invoice</h3>
+    <form id="xml-form" autocomplete="off">
+      <label for="xml-in">Paste a FatturaPA XML, or choose a file (read only in your browser)</label>
+      <textarea id="xml-in" rows="8" spellcheck="false"></textarea>
+      <div class="pg-ex" role="group" aria-label="XML actions">
+        <label class="btn" for="xml-file">Choose a file…</label>
+        <input id="xml-file" type="file" accept=".xml,text/xml,application/xml" hidden>
+        <button type="button" class="btn" id="xml-example">Load the example</button>
+      </div>
+    </form>
+    <div class="pg-result" id="xml-status" role="status" aria-live="polite"></div>
+    <div id="xml-out"></div>
+  </div>
   <p class="sub" style="margin:1rem 0 0">Runs offline in your browser. It prepares and checks the file: it does not sign it, send it to the SdI or read existing invoices.</p>
 </div>

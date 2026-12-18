@@ -217,3 +217,6 @@ section.page{padding-top:9rem}
 .share-bar{margin-top:3rem}.share-bar h2{font-size:1.1rem;margin-bottom:1rem}.share-bar button.btn{font:inherit;font-weight:600;color:inherit;cursor:pointer}
 .related{margin-top:3.5rem}.related h2{font-size:1.4rem;margin-bottom:1.2rem}
 .nav nav a{padding:.4rem .7rem}
+
+#xml-box{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line)}.pg-sub{font-size:1.1rem;margin-bottom:.8rem}
+.pg-facts{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;margin-top:1rem}.pg-facts dt{color:var(--mut)}.pg-facts dd{font-weight:600;overflow-wrap:anywhere}

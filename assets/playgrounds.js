@@ -75,6 +75,45 @@ async function invoice(el, $, status) {
   ta.addEventListener('input', run);
   ver.addEventListener('change', run);
   load(samples[0][1]);
+  if (typeof lib.parseXml === 'function') xmlReader(lib, el, $, status, () => lib.generateXml(lib.completeInvoice(base())).xml);
+}
+
+/** Reads an XML invoice with parseXml, then validates it. Shown only when the vendored build has parseXml. */
+function xmlReader(lib, el, $, status, example) {
+  $('#xml-box').hidden = false;
+  const ta = $('#xml-in');
+  const out = $('#xml-out');
+  const box = $('#xml-status');
+  const text = (v) => (v === undefined || v === null ? '?' : String(v));
+  const run = () => {
+    out.textContent = '';
+    if (ta.value.trim() === '') { box.className = 'pg-result'; box.textContent = ''; return; }
+    const res = lib.parseXml(ta.value);
+    if (!res.ok) {
+      status(box, false, `Could not read the file: ${res.errors.length} problem${res.errors.length === 1 ? '' : 's'}.`);
+      out.append(el('ul', { className: 'pg-issues' }, ...res.errors.map((i) => el('li', {}, el('code', { textContent: i.code }), ` ${i.path}`, el('br'), i.message))));
+      return;
+    }
+    const inv = res.invoice;
+    const doc = inv.FatturaElettronicaBody?.[0];
+    const dg = doc?.DatiGenerali?.DatiGeneraliDocumento;
+    const name = (p) => p?.DatiAnagrafici?.Anagrafica?.Denominazione ?? [p?.DatiAnagrafici?.Anagrafica?.Nome, p?.DatiAnagrafici?.Anagrafica?.Cognome].filter(Boolean).join(' ');
+    const lines = doc?.DatiBeniServizi?.DettaglioLinee;
+    const issues = lib.validateInvoice(inv).errors;
+    status(box, issues.length === 0, issues.length === 0 ? 'Read and valid.' : `Read, but ${issues.length} problem${issues.length === 1 ? '' : 's'} found by the checks.`);
+    out.append(el('dl', { className: 'pg-facts' },
+      ...[['Seller', name(inv.FatturaElettronicaHeader?.CedentePrestatore)], ['Buyer', name(inv.FatturaElettronicaHeader?.CessionarioCommittente)], ['Document', `${text(dg?.TipoDocumento)} n. ${text(dg?.Numero)} of ${text(dg?.Data)}`], ['Total', `${text(dg?.ImportoTotaleDocumento)} ${text(dg?.Divisa)}`], ['Lines', Array.isArray(lines) ? String(lines.length) : '?']].flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })])));
+    if (res.warnings.length) out.append(el('ul', { className: 'pg-issues' }, ...res.warnings.map((i) => el('li', {}, el('code', { textContent: `warning ${i.code}` }), ` ${i.path}`, el('br'), i.message))));
+    if (issues.length) out.append(el('ul', { className: 'pg-issues' }, ...issues.map((i) => el('li', {}, el('code', { textContent: i.code }), ` ${i.path}`, el('br'), i.message))));
+  };
+  ta.addEventListener('input', run);
+  $('#xml-example').addEventListener('click', () => { ta.value = example(); run(); });
+  $('#xml-file').addEventListener('change', async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    ta.value = await f.text();
+    run();
+  });
 }
 
 const EXAMPLE = {
