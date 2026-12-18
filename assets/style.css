@@ -1,4 +1,4 @@
-:root{--bg:#07060d;--fg:#ecebf5;--mut:#9a98b3;--a:#7c5cff;--b:#19e3c2;--c:#ff5ca8;--line:rgba(255,255,255,.09);--glass:rgba(20,18,36,.55)}
+:root{--bg:#07060d;--fg:#ecebf5;--mut:#aeabc9;--a:#7c5cff;--b:#19e3c2;--c:#ff5ca8;--line:rgba(255,255,255,.09);--glass:rgba(20,18,36,.55)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--fg);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,sans-serif;overflow-x:hidden}
@@ -89,3 +89,15 @@ footer{text-align:center;color:var(--mut);padding:3rem 1rem;border-top:1px solid
 .career .chips li{padding:.15rem .65rem;border-radius:999px;font-size:.72rem;color:var(--mut);border:1px solid var(--line);background:rgba(255,255,255,.05);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;transition-delay:calc(var(--i,0)*70ms)}
 .career>li.on .chips li{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.career .chips li{opacity:1;transform:none}}
+
+/* about + motion toggle */
+.about{display:grid;gap:1.6rem;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.about p{color:var(--mut);margin-bottom:1rem;font-size:1.05rem}
+.facts{list-style:none;padding:0;display:grid;gap:.8rem}.facts b{display:block;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--b)}
+.btn.big{font-size:1.1rem;padding:1rem 2rem}
+.motion-toggle{position:fixed;right:1rem;bottom:1rem;z-index:60;font:inherit;font-size:.8rem;color:var(--fg);background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:.5rem 1rem;cursor:pointer;backdrop-filter:blur(14px)}
+.motion-toggle:hover{border-color:var(--b)}
+[data-motion="off"] *,[data-motion="off"] *::before,[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+[data-motion="off"] #gl{display:none}
+[data-motion="off"] .reveal,[data-motion="off"] .bul li,[data-motion="off"] .chips li,[data-motion="off"] [data-split] .w{opacity:1!important;transform:none!important;filter:none!important}
+@media(max-width:560px){.nav nav a:nth-child(n+3){display:none}.motion-toggle{bottom:.6rem;right:.6rem}}

@@ -47,10 +47,13 @@ function render({ cfg, data }) {
   $('#gh-link').href = cfg.links.github;
   $('#gen').textContent = `Last sync: ${ago(data.generatedAt)}.`;
   const ps = data.projects;
+  const downloads = ps.reduce((a, p) => a + p.downloads, 0);
+  const stars = ps.reduce((a, p) => a + p.stars, 0);
   const stats = [
     [ps.length, 'libraries'],
-    [ps.reduce((a, p) => a + p.downloads, 0), 'downloads / month'],
-    [ps.reduce((a, p) => a + p.stars, 0), 'GitHub stars'],
+    [ps.filter((p) => p.version).length, 'versions published'],
+    ...(downloads > 0 ? [[downloads, 'downloads / month']] : []),
+    ...(stars > 0 ? [[stars, 'GitHub stars']] : []),
     [0, 'runtime dependencies'],
   ];
   const sl = $('#stats');
@@ -65,7 +68,7 @@ function render({ cfg, data }) {
     grid.append(
       el('article', { className: 'card tilt reveal' },
         el('div', { className: 'pkg-top' }, el('span', { className: 'ver', textContent: `v${p.version}` }),
-          el('span', { className: 'meta', textContent: `★ ${fmt(p.stars)} · ↓ ${fmt(p.downloads)}` })),
+          p.stars > 0 || p.downloads > 0 ? el('span', { className: 'meta', textContent: `★ ${fmt(p.stars)} · ↓ ${fmt(p.downloads)}` }) : ''),
         el('h3', { textContent: p.name }),
         el('p', { textContent: p.description }),
         el('div', { className: 'tags' }, ...p.keywords.map((k) => el('span', { textContent: k }))),
@@ -79,6 +82,7 @@ function render({ cfg, data }) {
     tl.append(el('li', { className: 'reveal' }, el('time', { dateTime: r.date, textContent: ago(r.date) }), el('br'),
       el('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', textContent: `${r.name} ${r.tag}` })));
   }
+  if (cfg.links.email) $('#mail-cta').href = `mailto:${cfg.links.email}`; else $('#mail-cta').remove();
   const soc = $('#socials');
   const labels = { github: 'GitHub', npm: 'npm', reddit: 'Reddit', linkedin: 'LinkedIn', email: 'Email' };
   for (const [k, v] of Object.entries(cfg.links)) {
@@ -150,7 +154,7 @@ function gl3d() {
   const cv = $('#gl');
   const gl = cv.getContext('webgl', { antialias: true, alpha: true });
   if (!gl || reduce) { cv.style.display = 'none'; return; }
-  const N = 9000;
+  const N = innerWidth < 700 ? 4500 : 9000;
   const pos = new Float32Array(N * 4);
   for (let i = 0; i < N; i++) {
     const t = (i / N) * Math.PI * 2 * 3;
@@ -196,7 +200,7 @@ function gl3d() {
   document.addEventListener('visibilitychange', () => (vis = !document.hidden));
   (function frame(ms) {
     requestAnimationFrame(frame);
-    if (!vis) return;
+    if (!vis || document.documentElement.dataset.motion === 'off') return;
     sx += (mx - sx) * 0.05; sy += (my - sy) * 0.05;
     sc += (Math.min(1, scrollY / innerHeight) - sc) * 0.08;
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -232,4 +236,24 @@ load().then((d) => {
     addEventListener('resize', update);
     update();
   }
+}
+
+/* ---------- pause animations (WCAG 2.2.2) ---------- */
+{
+  const root = document.documentElement;
+  const btn = el('button', { type: 'button', className: 'motion-toggle' });
+  const sync = () => {
+    const off = root.dataset.motion === 'off';
+    btn.setAttribute('aria-pressed', String(off));
+    btn.textContent = off ? 'Play animations' : 'Pause animations';
+  };
+  try { if (localStorage.getItem('motion') === 'off') root.dataset.motion = 'off'; } catch { /* storage unavailable */ }
+  btn.addEventListener('click', () => {
+    const off = root.dataset.motion !== 'off';
+    if (off) root.dataset.motion = 'off'; else delete root.dataset.motion;
+    try { localStorage.setItem('motion', off ? 'off' : 'on'); } catch { /* storage unavailable */ }
+    sync();
+  });
+  sync();
+  document.body.append(btn);
 }
