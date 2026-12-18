@@ -123,8 +123,8 @@ function gl3d() {
   q+=.03*(1.-.6*ok+1.6*bad)*vec3(sin(t+p.w*40.),cos(t*1.3+p.w*30.),sin(t*.7+p.w*20.));q.x+=bad*.012*sin(t*30.+p.w*50.);
   float z=q.z;gl_Position=vec4(q.x*(1.-sc*.5)/asp+.35*(1.-sc),q.y*(1.-sc*.5)-.05,0.,1.);gl_Position.xy*=1.5/(2.2-z);
   gl_PointSize=(2.+3.*p.w)*(1.2+z)*min(1.6,1./asp+.6);v=.5+.5*sin(p.w*6.28+t+z*3.);}`;
-  const fs = `precision mediump float;varying float v;uniform mediump float ok,bad;uniform mediump vec3 ca,cb;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(d));
-  vec3 c=mix(ca,cb,v);c=mix(c,vec3(.1,.89,.76),ok*.85);c=mix(c,vec3(1.,.36,.66),bad*.85);gl_FragColor=vec4(c,a*.85);}`;
+  const fs = `precision mediump float;varying float v;uniform mediump float ok,bad;uniform mediump vec3 ca,cb;uniform mediump float lt;void main(){vec2 d=gl_PointCoord-.5;float a=smoothstep(.5,.1,length(d));
+  vec3 c=mix(ca,cb,v);c=mix(c,vec3(.1,.89,.76),ok*.85);c=mix(c,vec3(1.,.36,.66),bad*.85);c=mix(c,c*.5,lt);gl_FragColor=vec4(c,a*mix(.85,.95,lt));}`;
   const sh = (type, src) => { const s2 = gl.createShader(type); gl.shaderSource(s2, src); gl.compileShader(s2); return s2; };
   const pr = gl.createProgram();
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs));
@@ -173,6 +173,8 @@ function gl3d() {
     const a = stops[i], b = stops[(i + 1) % 4];
     return [0, 1].map((c) => [0, 1, 2].map((x) => a[c][x] + (b[c][x] - a[c][x]) * e));
   };
+  let wasLight = false;
+  if (document.documentElement.dataset.theme === 'light') { gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); wasLight = true; }
   let mx = 0, my = 0, sx = 0, sy = 0, sc = 0;
   addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
   const fit = () => {
@@ -203,6 +205,9 @@ function gl3d() {
       if (w !== to) { to = w; tStart = ms; bind(from, to); }
     }
     const [ca, cb] = palette(ms / 1000);
+    const light = document.documentElement.dataset.theme === 'light';
+    if (light !== wasLight) { gl.blendFunc(gl.SRC_ALPHA, light ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE); wasLight = light; }
+    gl.uniform1f(U('lt'), light ? 1 : 0);
     gl.uniform1f(U('k'), mixv);
     gl.uniform3f(U('ca'), ...ca); gl.uniform3f(U('cb'), ...cb);
     gl.uniform1f(U('ok'), mood.ok); gl.uniform1f(U('bad'), mood.bad);
@@ -364,4 +369,23 @@ if ($('#pg-invoice') || $('#pg-a11y')) {
     const box = $('#inv-status') ?? $('#a11y-status');
     if (box) box.textContent = 'The playground could not load. Try reloading the page.';
   });
+}
+
+/* ---------- theme toggle ---------- */
+{
+  const root = document.documentElement;
+  const btn = $('.theme-btn');
+  const sync = () => {
+    const light = root.dataset.theme === 'light';
+    btn.setAttribute('aria-pressed', String(light));
+    btn.setAttribute('aria-label', light ? btn.dataset.toDark : btn.dataset.toLight);
+    $('meta[name="theme-color"]')?.setAttribute('content', light ? '#f7f6fb' : '#07060d');
+  };
+  btn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch { /* storage unavailable */ }
+    sync();
+  });
+  sync();
 }

@@ -1,0 +1,140 @@
+{
+ "skip": "Vai al contenuto",
+ "loader": "Avvio in corso…",
+ "menu": "Menu",
+ "themeToLight": "Passa al tema chiaro",
+ "themeToDark": "Passa al tema scuro",
+ "nav": {
+  "home": "Home",
+  "libraries": "Librerie",
+  "principles": "Principi",
+  "releases": "Release",
+  "career": "Carriera",
+  "about": "Chi sono",
+  "contact": "Contatti"
+ },
+ "foot": {
+  "tag": "Piccole librerie, strumenti affilati. TypeScript open source su npm.",
+  "explore": "Esplora",
+  "libs": "Librerie",
+  "elsewhere": "Altrove",
+  "built": "Costruito con HTML, CSS e WebGL",
+  "source": "Codice"
+ },
+ "home": {
+  "title": "PoliGold — Piccole librerie, strumenti affilati",
+  "desc": "Librerie TypeScript piccole, tipizzate e indipendenti dal framework per Angular, React, Vue e JavaScript puro. Open source su npm.",
+  "eyebrow": "Open source · TypeScript · npm",
+  "h1a": "Librerie che spariscono",
+  "h1b": "nel tuo stack.",
+  "tagline": "Costruisco librerie TypeScript piccole, tipizzate e indipendenti dal framework.",
+  "explore": "Esplora le librerie",
+  "tryit": "Provala dal vivo",
+  "touch": "Contattami",
+  "scroll": "Vai alle librerie",
+  "stats": {
+   "libraries": "librerie",
+   "versions": "versioni pubblicate",
+   "downloads": "download al mese",
+   "stars": "stelle GitHub",
+   "deps": "dipendenze runtime"
+  },
+  "libsTitle": "Ultime librerie",
+  "libsMore": "Tutte le librerie",
+  "prTitle": "Costruite sempre allo stesso modo",
+  "prMore": "Tutti i principi",
+  "pr": [
+   [
+    "Zero dipendenze",
+    "Niente da verificare, niente che si rompa: ESM e CJS ottimizzabili dal bundler."
+   ],
+   [
+    "TS rigoroso",
+    "Compilatore in modalità strict, <code>unknown</code> al posto di <code>any</code>, TSDoc su ogni export."
+   ],
+   [
+    "Sicure",
+    "Provenance, commit firmati, SBOM, CodeQL, Semgrep e Trivy."
+   ]
+  ],
+  "caTitle": "Sette anni di front end enterprise",
+  "caMore": "Carriera completa",
+  "ca": [
+   [
+    "2024 – oggi",
+    "Technical Leader Frontend · Extra Red Engineering Group"
+   ],
+   [
+    "2022 – 2024",
+    "Sviluppatore Angular, React e Java · Extra Red"
+   ],
+   [
+    "2018 – 2023",
+    "Sviluppatore full-stack · Extra Cube"
+   ]
+  ],
+  "reTitle": "Ultima release",
+  "reMore": "Tutte le release",
+  "ctaTitle": "Serve una libreria o un responsabile front end?",
+  "browse": "Sfoglia le librerie"
+ },
+ "libs": {
+  "title": "Librerie — PoliGold",
+  "desc": "Librerie TypeScript open source di PoliGold: indipendenti dal framework, tipizzate, senza dipendenze runtime.",
+  "eyebrow": "Librerie",
+  "h1": "Librerie",
+  "lede": "Ogni pacchetto è tipizzato, ottimizzabile dal bundler e senza dipendenze runtime.",
+  "details": "Dettagli",
+  "docs": "Documentazione",
+  "back": "← Librerie",
+  "kind": "Libreria",
+  "version": "Versione",
+  "lastRelease": "Ultima release",
+  "deps": "Dipendenze runtime",
+  "dl": "Download al mese",
+  "docsPg": "Documentazione e playground",
+  "pgTitle": "Playground",
+  "pgHead": "Provala dal vivo",
+  "note": {
+   "eu-identifiers": "Qui gira il pacchetto pubblicato, nel tuo browser. Quello che scrivi non lascia questa pagina.",
+   "fatturapa": "Descrivi una fattura come JSON: il pacchetto pubblicato completa i totali, la controlla con lo schema ufficiale e le regole dello SdI e ti restituisce l’XML.",
+   "a11y-statement": "Incolla i risultati di axe-core: il pacchetto pubblicato li mappa su EN 301 549 e scrive la dichiarazione di accessibilità."
+  },
+  "enOnly": "Le descrizioni delle librerie e il playground sono in inglese."
+ },
+ "principles": {
+  "title": "Principi — PoliGold",
+  "desc": "Come è costruita ogni libreria PoliGold: zero dipendenze runtime, TypeScript rigoroso, sicurezza della supply chain, test e accessibilità.",
+  "eyebrow": "Principi",
+  "h1": "Costruite sempre allo stesso modo",
+  "lede": "Gli standard applicati a ogni libreria, dal primo commit."
+ },
+ "releases": {
+  "title": "Release — PoliGold",
+  "desc": "L’ultima release di ogni libreria PoliGold, con i link alle note e a npm.",
+  "eyebrow": "Release",
+  "h1": "Ultime release",
+  "lede": "La versione più recente di ogni libreria."
+ },
+ "career": {
+  "title": "Carriera — PoliGold",
+  "desc": "Sette anni di sviluppo web enterprise: Technical Leader Frontend, Angular, React, Quarkus e Spring."
+ },
+ "about": {
+  "title": "Chi sono — PoliGold",
+  "desc": "Technical leader frontend e sviluppatore fullstack: pubblico librerie piccole, tipizzate e senza dipendenze."
+ },
+ "contact": {
+  "title": "Contatti — PoliGold",
+  "desc": "Hai trovato un bug, vuoi una libreria o vuoi solo salutare? Scrivimi.",
+  "eyebrow": "Contatti",
+  "h1": "Parliamone",
+  "lede": "Hai trovato un bug, vuoi una libreria o vuoi solo salutare?",
+  "mail": "Scrivimi una email"
+ },
+ "nf": {
+  "title": "Non trovata — PoliGold",
+  "text": "Questa pagina è uscita dall’orbita.",
+  "home": "Torna alla home"
+ }
+}

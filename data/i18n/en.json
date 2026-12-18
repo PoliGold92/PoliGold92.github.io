@@ -1,0 +1,140 @@
+{
+ "skip": "Skip to content",
+ "loader": "Booting the showcase…",
+ "menu": "Menu",
+ "themeToLight": "Switch to light theme",
+ "themeToDark": "Switch to dark theme",
+ "nav": {
+  "home": "Home",
+  "libraries": "Libraries",
+  "principles": "Principles",
+  "releases": "Releases",
+  "career": "Career",
+  "about": "About",
+  "contact": "Contact"
+ },
+ "foot": {
+  "tag": "Small libraries, sharp tools. Open source TypeScript on npm.",
+  "explore": "Explore",
+  "libs": "Libraries",
+  "elsewhere": "Elsewhere",
+  "built": "Built with plain HTML, CSS and WebGL",
+  "source": "Source"
+ },
+ "home": {
+  "title": "PoliGold — Small libraries, sharp tools",
+  "desc": "Tiny, typed, framework-agnostic TypeScript libraries for Angular, React, Vue and plain JS. Open source on npm.",
+  "eyebrow": "Open source · TypeScript · npm",
+  "h1a": "Libraries that disappear",
+  "h1b": "into your stack.",
+  "tagline": "I build tiny, typed, framework-agnostic TypeScript libraries.",
+  "explore": "Explore libraries",
+  "tryit": "Try it live",
+  "touch": "Get in touch",
+  "scroll": "Scroll to libraries",
+  "stats": {
+   "libraries": "libraries",
+   "versions": "versions published",
+   "downloads": "downloads / month",
+   "stars": "GitHub stars",
+   "deps": "runtime dependencies"
+  },
+  "libsTitle": "Latest libraries",
+  "libsMore": "All libraries",
+  "prTitle": "Built the same way, every time",
+  "prMore": "All principles",
+  "pr": [
+   [
+    "Zero deps",
+    "Nothing to audit, nothing to break: tree-shakeable ESM and CJS."
+   ],
+   [
+    "Strict TS",
+    "Strict compiler, <code>unknown</code> over <code>any</code>, TSDoc on every export."
+   ],
+   [
+    "Secure",
+    "Provenance, signed commits, SBOM, CodeQL, Semgrep and Trivy."
+   ]
+  ],
+  "caTitle": "Seven years of enterprise front ends",
+  "caMore": "Full career",
+  "ca": [
+   [
+    "2024 – today",
+    "Technical Leader Frontend · Extra Red Engineering Group"
+   ],
+   [
+    "2022 – 2024",
+    "Angular, React and Java developer · Extra Red"
+   ],
+   [
+    "2018 – 2023",
+    "Full-stack developer · Extra Cube"
+   ]
+  ],
+  "reTitle": "Latest release",
+  "reMore": "All releases",
+  "ctaTitle": "Need a library, or a front-end lead?",
+  "browse": "Browse libraries"
+ },
+ "libs": {
+  "title": "Libraries — PoliGold",
+  "desc": "Open source TypeScript libraries by PoliGold: framework-agnostic, typed, zero runtime dependencies.",
+  "eyebrow": "Libraries",
+  "h1": "Libraries",
+  "lede": "Every package is typed, tree-shakeable and has zero runtime dependencies.",
+  "details": "Details",
+  "docs": "Documentation",
+  "back": "← Libraries",
+  "kind": "Library",
+  "version": "Version",
+  "lastRelease": "Last release",
+  "deps": "Runtime dependencies",
+  "dl": "Downloads / month",
+  "docsPg": "Docs & playground",
+  "pgTitle": "Playground",
+  "pgHead": "Try it live",
+  "note": {
+   "eu-identifiers": "This runs the published package in your browser. Nothing you type leaves this page.",
+   "fatturapa": "Describe an invoice as JSON: the published package completes the totals, checks it against the official schema and the SdI rules, and gives you the XML.",
+   "a11y-statement": "Paste axe-core results: the published package maps them to EN 301 549 and writes the accessibility statement."
+  },
+  "enOnly": "Library descriptions and the playground are in English."
+ },
+ "principles": {
+  "title": "Principles — PoliGold",
+  "desc": "How every PoliGold library is built: zero runtime dependencies, strict TypeScript, supply-chain security, tests and accessibility.",
+  "eyebrow": "Principles",
+  "h1": "Built the same way, every time",
+  "lede": "The standards applied to every library, from the first commit."
+ },
+ "releases": {
+  "title": "Releases — PoliGold",
+  "desc": "The latest release of every PoliGold library, with links to the notes and to npm.",
+  "eyebrow": "Releases",
+  "h1": "Latest releases",
+  "lede": "The most recent version of each library."
+ },
+ "career": {
+  "title": "Career — PoliGold",
+  "desc": "Seven years of enterprise web development: Technical Leader Frontend, Angular, React, Quarkus and Spring."
+ },
+ "about": {
+  "title": "About — PoliGold",
+  "desc": "Frontend technical leader and fullstack developer publishing tiny, typed, dependency-free libraries."
+ },
+ "contact": {
+  "title": "Contact — PoliGold",
+  "desc": "Found a bug, want a library, or just want to say hi? Get in touch.",
+  "eyebrow": "Contact",
+  "h1": "Let’s talk",
+  "lede": "Found a bug, want a library, or just want to say hi?",
+  "mail": "Write me an email"
+ },
+ "nf": {
+  "title": "Not found — PoliGold",
+  "text": "This page drifted out of orbit.",
+  "home": "Back home"
+ }
+}
