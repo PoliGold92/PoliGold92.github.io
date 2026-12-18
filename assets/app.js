@@ -216,3 +216,20 @@ load().then((d) => {
   reveals(); tilt(); cursor(); gl3d();
   ready.done = true;
 });
+
+{
+  const line = document.getElementById('career-line');
+  if (line) {
+    const items = [...line.children];
+    items.forEach((li) => li.querySelectorAll('.chips li').forEach((c, i) => c.style.setProperty('--i', String(i))));
+    const update = () => {
+      const r = line.getBoundingClientRect();
+      const mark = innerHeight * 0.6;
+      line.style.setProperty('--p', `${Math.min(1, Math.max(0, (mark - r.top) / r.height)) * 100}%`);
+      items.forEach((li) => li.classList.toggle('on', li.getBoundingClientRect().top < mark));
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+}
