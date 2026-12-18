@@ -153,5 +153,10 @@
   "note": "",
   "back": "← Blog",
   "tags": "Tags"
+ },
+ "privacy": {
+  "on": "Privacy: no cookies, anonymous page-view stats only",
+  "off": "Privacy: no cookies, no tracking",
+  "link": "Privacy"
  }
 }

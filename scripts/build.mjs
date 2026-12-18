@@ -10,6 +10,7 @@ const DICT = { en: JSON.parse(await read('data/i18n/en.json')), it: JSON.parse(a
 const LANGS = ['en', 'it'];
 const LOCALE = { en: 'en_GB', it: 'it_IT' };
 const site = cfg.siteUrl;
+const gcCode = (cfg.analytics?.goatcounter ?? '').trim();
 const origin = site.replace(/\/$/, '');
 const urlOfLang = (lang, path) => origin + (lang === 'it' ? '/it' : '') + path;
 const v = Date.now().toString(36);
@@ -222,6 +223,36 @@ ${playgrounds[s] ? `<div id="playground" class="pg-wrap">${sechead('▶', L.pgTi
 ${cfg.links.email ? `<p class="reveal" style="margin-top:2rem"><a class="btn primary big" href="mailto:${esc(cfg.links.email)}">${C.mail}</a></p>` : ''}</section>`,
   });
 
+  const PV = T.privacy;
+  const priv = lang === 'it'
+    ? {
+        title: 'Privacy — PoliGold',
+        desc: 'Cosa raccoglie (e cosa non raccoglie) questo sito.',
+        h1: 'Privacy',
+        lede: 'In breve: nessun cookie e nessun tracciamento pubblicitario.',
+        body: `<h2>Cookie</h2><p>Il sito non usa cookie.</p>
+<h2>Cosa viene salvato nel tuo browser</h2><p>Solo le tue preferenze, nel <code>localStorage</code>: il tema chiaro o scuro (<code>theme</code>) e l’eventuale pausa delle animazioni (<code>motion</code>). Restano sul tuo dispositivo e non vengono inviate a nessuno.</p>
+<h2>Statistiche delle visite</h2>${gcCode ? `<p>Il sito usa <a href="https://www.goatcounter.com" rel="noopener noreferrer" target="_blank">GoatCounter</a>, un servizio di statistiche senza cookie. Secondo la sua documentazione conta le visite alle pagine con dati aggregati e anonimi, come il percorso della pagina, il sito di provenienza, il tipo di browser e sistema operativo, la dimensione dello schermo e il paese. Se il tuo browser invia il segnale Do Not Track, il sito non carica nulla.</p>` : `<p>Al momento il sito non usa alcuno strumento di statistica. Se in futuro ne verrà attivato uno, sarà senza cookie e questa pagina verrà aggiornata prima.</p>`}
+<h2>Hosting</h2><p>Il sito è ospitato da GitHub Pages. Come per ogni hosting, il fornitore può registrare i dati tecnici delle richieste (ad esempio l’indirizzo IP) secondo la <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer" target="_blank">propria informativa</a>.</p>
+<h2>Link esterni e condivisione</h2><p>I pulsanti per condividere sono semplici link: non caricano nulla di terzi finché non li apri. Il sito non incorpora font, script o immagini da altri domini.</p>
+<h2>Contatti</h2><p>Per qualsiasi domanda sulla privacy scrivimi dalla pagina <a href="/it/contact/">Contatti</a>.</p>`,
+      }
+    : {
+        title: 'Privacy — PoliGold',
+        desc: 'What this site collects, and what it does not.',
+        h1: 'Privacy',
+        lede: 'In short: no cookies and no advertising trackers.',
+        body: `<h2>Cookies</h2><p>This site does not use cookies.</p>
+<h2>What is stored in your browser</h2><p>Only your preferences, in <code>localStorage</code>: the light or dark theme (<code>theme</code>) and whether you paused animations (<code>motion</code>). They stay on your device and are not sent to anyone.</p>
+<h2>Visit statistics</h2>${gcCode ? `<p>The site uses <a href="https://www.goatcounter.com" rel="noopener noreferrer" target="_blank">GoatCounter</a>, a cookie-free analytics service. According to its documentation it counts page views with aggregate, anonymous data such as the page path, the referrer, the browser and operating system, the screen size and the country. If your browser sends the Do Not Track signal, the site loads nothing.</p>` : `<p>At the moment the site uses no analytics. If one is enabled in the future it will be cookie-free, and this page will be updated first.</p>`}
+<h2>Hosting</h2><p>The site is hosted on GitHub Pages. As with any host, the provider may log technical request data such as the IP address, under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer" target="_blank">its own privacy statement</a>.</p>
+<h2>External links and sharing</h2><p>The share buttons are plain links: they load nothing from third parties until you open them. The site does not embed fonts, scripts or images from other domains.</p>
+<h2>Contact</h2><p>For any privacy question write to me from the <a href="/contact/">Contact</a> page.</p>`,
+      };
+  add(lang, '/privacy/', {
+    page: 'privacy', title: priv.title, description: priv.desc, jsonld: '',
+    content: `<section class="page">${head(PV.link, priv.h1, priv.lede)}<div class="prose reveal" style="max-width:720px">${priv.body}</div></section>`,
+  });
   const B = T.blog;
   const postCard = (post) => `<article class="card tilt reveal"><div class="pkg-top"><span class="ver">${post.minutes} ${B.min}</span><span class="meta">${fmtDate(post.date, lang)}</span></div>
 <h3><a class="card-link" href="/blog/${post.slug}/">${esc(post.title)}</a></h3><p>${esc(post.description)}</p>
@@ -292,7 +323,8 @@ const render = (o) => {
     home: `${prefix(o.lang) || ''}/`, otherlang: other(o.lang), otherlang_up: other(o.lang).toUpperCase(),
     langhref: o.langhref ?? (twin ? prefix(other(o.lang)) + o.path : `${prefix(other(o.lang))}/`), langlabel: other(o.lang) === 'it' ? 'Italiano' : 'English',
     foot_tag: T.foot.tag, foot_explore: T.foot.explore, foot_libs: T.foot.libs, foot_elsewhere: T.foot.elsewhere, foot_built: T.foot.built, foot_source: T.foot.source,
-    foot_extra: o.footExtra ?? '',
+    foot_extra: ` · ${T.privacy[gcCode ? 'on' : 'off']} · <a href="${prefix(o.lang)}/privacy/">${T.privacy.link}</a>`,
+    analytics: gcCode ? `<script defer src="/assets/analytics.js?v=${v}" data-code="${esc(gcCode)}"></script>` : '',
   };
   const P = prefix(o.lang);
   const NAVK = [['home', '/'], ['libraries', '/libraries/'], ['principles', '/principles/'], ['releases', '/releases/'], ['blog', '/blog/'], ['career', '/career/'], ['about', '/about/'], ['contact', '/contact/']];

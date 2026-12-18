@@ -153,5 +153,10 @@
   "note": "Gli articoli del blog sono scritti in inglese.",
   "back": "← Blog",
   "tags": "Tag"
+ },
+ "privacy": {
+  "on": "Privacy: nessun cookie, solo statistiche anonime delle visite",
+  "off": "Privacy: nessun cookie, nessun tracciamento",
+  "link": "Privacy"
  }
 }
