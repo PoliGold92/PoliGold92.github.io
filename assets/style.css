@@ -220,3 +220,15 @@ section.page{padding-top:9rem}
 
 #xml-box{margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--line)}.pg-sub{font-size:1.1rem;margin-bottom:.8rem}
 .pg-facts{display:grid;grid-template-columns:auto 1fr;gap:.3rem 1rem;margin-top:1rem}.pg-facts dt{color:var(--mut)}.pg-facts dd{font-weight:600;overflow-wrap:anywhere}
+
+/* extra motion */
+.progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:70;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,var(--a),var(--b),var(--c));pointer-events:none}
+.reveal{transition-delay:var(--d,0ms)}
+.btn,.more{transition:transform .25s,box-shadow .25s,background .25s,translate .25s cubic-bezier(.2,.8,.2,1)}
+.hero h1 em{background-size:300% 100%}
+.sec-head h2::after{width:0;transition:width .9s cubic-bezier(.2,.8,.2,1) .3s}.sec-head.in h2::after{width:56px}
+.page-head h1{background:linear-gradient(100deg,var(--fg) 40%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes drift{50%{transform:translateY(-6px)}}
+.logo span{display:inline-block;animation:drift 4s ease-in-out infinite}
+[data-motion="off"] .progress{display:none}
+@media(prefers-reduced-motion:reduce){.progress{display:none}.logo span{animation:none}}

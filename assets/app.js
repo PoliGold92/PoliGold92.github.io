@@ -91,7 +91,7 @@ function cursor() {
 /* ---------- WebGL: 3D particle torus-knot, reacts to pointer + scroll ---------- */
 function gl3d() {
   const cv = $('#gl');
-  const gl = cv.getContext('webgl', { antialias: true, alpha: true });
+  const gl = cv.getContext('webgl', { antialias: innerWidth >= 700, alpha: true });
   if (!gl || reduce) { cv.style.display = 'none'; return; }
   const N = innerWidth < 700 ? 4500 : 9000;
   const jit = (a) => (Math.random() - 0.5) * a;
@@ -178,7 +178,7 @@ function gl3d() {
   let mx = 0, my = 0, sx = 0, sy = 0, sc = 0;
   addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
   const fit = () => {
-    const d = Math.min(devicePixelRatio, 2);
+    const d = Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2);
     cv.width = innerWidth * d; cv.height = innerHeight * d;
     gl.viewport(0, 0, cv.width, cv.height);
   };
@@ -223,7 +223,8 @@ const ready = { done: false };
 if ($('#loader')) runLoader(ready);
 else document.body.classList.add('ready');
 splitWords();
-reveals(); tilt(); cursor(); gl3d();
+reveals(); tilt(); cursor();
+(window.requestIdleCallback ?? ((f) => setTimeout(f, 300)))(gl3d, { timeout: 1200 });
 ready.done = true;
 if ($('.page-head')) document.querySelectorAll('.page-head .reveal').forEach((e, i) => setTimeout(() => e.classList.add('in'), 120 + i * 100));
 
@@ -389,4 +390,32 @@ if ($('#pg-invoice') || $('#pg-a11y')) {
     sync();
   });
   sync();
+}
+
+/* ---------- extra motion: scroll progress, staggered reveals, magnetic buttons ---------- */
+{
+  const bar = el('div', { className: 'progress', 'aria-hidden': 'true' });
+  document.body.append(bar);
+  const upd = () => {
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    bar.style.transform = `scaleX(${Math.min(1, scrollY / max)})`;
+  };
+  addEventListener('scroll', upd, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+  document.querySelectorAll('.grid > .reveal, .pillars > .reveal, .peek li, .timeline li').forEach((n, i) => {
+    n.style.setProperty('--d', `${(i % 6) * 80}ms`);
+  });
+  if (!reduce && matchMedia('(hover: hover)').matches) {
+    document.querySelectorAll('.btn, .more').forEach((b) => {
+      b.addEventListener('pointermove', (e) => {
+        if (document.documentElement.dataset.motion === 'off') return;
+        const r = b.getBoundingClientRect();
+        const x = (e.clientX - (r.left + r.width / 2)) * 0.18;
+        const y = (e.clientY - (r.top + r.height / 2)) * 0.28;
+        b.style.translate = `${x}px ${y}px`;
+      });
+      b.addEventListener('pointerleave', () => { b.style.translate = ''; });
+    });
+  }
 }
